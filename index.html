@@ -295,7 +295,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
     </div></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.2.0</div>
+  <div class="ver">v1.2.1</div>
 </div>
 <div class="sheet" id="findSheet" role="dialog" aria-modal="true" aria-labelledby="findTitle">
   <div class="sh-top"><div class="sh-date" id="findTitle" style="font-size:20px">検索</div><span style="flex:1"></span><button type="button" class="ib" id="findClose" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -475,7 +475,7 @@ let ranges={};   // id -> {title,memo,from,to}  期間の予定
 let store=null;
 const GK="mono96-google";
 let G=(()=>{try{return JSON.parse(localStorage.getItem(GK)||"{}")||{}}catch(e){return {}}})();
-G.map=G.map||{}; G.gev=G.gev||{}; G.sel=[]; G.cals=[];
+G.map=G.map||{}; G.gev=G.gev||{}; G.del=G.del||{}; G.sel=[]; G.cals=[];
 if(G.calId) for(const k of Object.keys(G.gev)) if(!k.startsWith(G.calId+"|")) delete G.gev[k];
 const gSave=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}};
 let gItems={}, gRanges={}; // Googleで書いた予定（見るだけ）。idは "g:" ではじまる
@@ -557,7 +557,7 @@ function render(){
 }
 
 // シート：その日の予定を1件ずつページで見る。外をタップすると保存して閉じる
-let cur=null, pages=[], pi=0, mode="day", snap0="";
+let cur=null, pages=[], pi=0, mode="day", snap0="", gAsk=null;
 const $=id=>document.getElementById(id);
 function buildPages(){
   pages=[...itemsOn(cur).map(([id])=>({kind:"item",id})), ...rangesOn(cur).map(([id])=>({kind:"range",id}))];
@@ -583,7 +583,8 @@ function showPage(){
   showDates(); $("msg").textContent=""; snap0=formState(); autoYear=false;
   const ro=!isNew&&isG(pages[pi].id);
   ["inPlan","inMemo","inFrom","inTo","mDay","mRange","mYear"].forEach(i=>{$(i).disabled=ro;});
-  if(ro){ $("clear").hidden=true; $("msg").textContent="Googleで書いた予定のため、修正できません"; }
+  gAsk=null;
+  if(ro){ $("msg").textContent="Googleにだけある予定です。修正はできませんが、削除はできます"; }
   $("pCopy").hidden=isNew||pages[pi].kind!=="item";
   if(pasteV&&isNew){ // コピーした予定を入れる（外をタップで保存、×でやめる）
     setMode(pasteV.yearly?"year":"day"); $("inPlan").value=pasteV.plan||""; $("inMemo").value=pasteV.memo||"";
@@ -734,7 +735,13 @@ $("dNext").addEventListener("click",()=>guarded(async()=>{ if(await commit()) sh
 // ×：いまのページの予定を削除
 $("clear").addEventListener("click",()=>guarded(async()=>{
   if(pi>=pages.length){ buildPages(); showList(); return; } // 新規：書いた字をすてて一覧へ
-  const p=pages[pi]; if(isG(p.id)) return;
+  const p=pages[pi];
+  if(isG(p.id)){ // Googleにだけある予定：2回押したら、Googleから削除
+    if(gAsk!==p.id){ gAsk=p.id; $("msg").textContent="もう一度押すと、Googleからも削除します"; return; }
+    gAsk=null;
+    try{ await gDelG(p.id); render(); buildPages(); pi=0; showPage(); showList(); $("msg").textContent="削除しました"; }
+    catch(err){ $("msg").textContent=(err&&err.gmsg)||"削除できませんでした。もう一度お試しください"; }
+    return; }
   try{
     if(p.kind==="range"){ await store.removeRange(p.id); delete ranges[p.id]; }
     else { await store.removeItem(p.id); delete items[p.id]; }
@@ -1004,9 +1011,9 @@ async function gSync(interactive){
     const idx={}, gev={};
     for(const e of own){
       const mid=e.extendedProperties&&e.extendedProperties.private&&e.extendedProperties.private.mono96Id;
-      if(mid&&(items[mid]||ranges[mid]||G.map[mid])){ const rid=e.recurringEventId||e.id, arr=(idx[mid]=idx[mid]||[]);
+      if(mid&&(items[mid]||ranges[mid]||G.map[mid]||G.del[mid])){ const rid=e.recurringEventId||e.id, arr=(idx[mid]=idx[mid]||[]);
         if(!arr.some(x=>x.id===rid)) arr.push({id:rid}); continue; } // くりかえしの予定は、もとの1件だけを見る
-      const v=gConv(e); if(v) gev[G.calId+"|"+e.id]=v; // Googleで 書いた予定（見るだけ）
+      const v=gConv(e); if(v){ v.rid=e.recurringEventId||e.id; gev[G.calId+"|"+e.id]=v; } // Googleにだけ ある予定
     }
     // 2) MONO96の予定を 書く・なおす
     const local=[...Object.entries(items).map(([id,v])=>[id,gBody(id,v,false)]), ...Object.entries(ranges).map(([id,v])=>[id,gBody(id,v,true)])];
@@ -1019,15 +1026,17 @@ async function gSync(interactive){
           catch(e){ if(e.code===404||e.code===410){ eid=(await gApi(`/calendars/${C}/events`,{method:"POST",body})).id; } else throw e; }
         }
       } else eid=(await gApi(`/calendars/${C}/events`,{method:"POST",body})).id;
-      G.map[id]={eid,h};
+      const ch=!m||m.eid!==eid||m.h!==h; G.map[id]={eid,h}; if(ch) gSave(); // 書いたら すぐ おぼえる（とちゅうで 切れても わすれない）
       for(const d of (idx[id]||[])) if(d.id!==eid){ try{ await gApi(`/calendars/${C}/events/${enc(d.id)}`,{method:"DELETE"}); }catch(e){} }
     }
     // 3) MONO96で けした予定は、Googleからも けす
-    for(const [id,m] of Object.entries(G.map)){
-      if(items[id]||ranges[id]) continue;
-      try{ await gApi(`/calendars/${C}/events/${enc(m.eid)}`,{method:"DELETE"}); }
-      catch(e){ if(e.code!==404&&e.code!==410) throw e; }
-      delete G.map[id];
+    for(const id of new Set([...Object.keys(G.map),...Object.keys(G.del)])){
+      if(items[id]||ranges[id]){ delete G.del[id]; continue; }
+      const eids=new Set((idx[id]||[]).map(x=>x.id)); if(G.map[id]) eids.add(G.map[id].eid); // うつしが いくつ あっても 全部 けす
+      for(const eid of eids){
+        try{ await gApi(`/calendars/${C}/events/${enc(eid)}`,{method:"DELETE"}); }
+        catch(e){ if(e.code!==404&&e.code!==410) throw e; } }
+      delete G.map[id]; delete G.del[id]; gSave();
     }
     gSave();
     const now=Date.now();
@@ -1043,7 +1052,21 @@ async function gSync(interactive){
 }
 // 書いたり けしたりしたら、少し まってから 送る
 function gQueue(){ if(!G.calId) return; clearTimeout(gTimer); gTimer=setTimeout(()=>gSync(false),1500); }
-["saveItem","removeItem","saveRange","removeRange"].forEach(k=>{ const f=store[k]; store[k]=async(...a)=>{ const r=await f(...a); gQueue(); return r; }; });
+["saveItem","removeItem","saveRange","removeRange"].forEach(k=>{ const f=store[k]; store[k]=async(...a)=>{ const r=await f(...a);
+  if(k.startsWith("remove")&&G.calId){ G.del[a[0]]=1; gSave(); } // けした予定を おぼえておく（Googleの うつしを かならず けすため）
+  gQueue(); return r; }; });
+// Googleにだけ ある予定を、MONO96から けす
+async function gDelG(gid){
+  const k=String(gid).slice(2), v=G.gev[k]; if(!v) return;
+  const er=t=>{ const e=new Error(t); e.gmsg=t; return e; };
+  if(gBusy) throw er("同期中です。少し待ってから、もう一度お試しください");
+  if(!gTokOk()){ try{ await gLogin(); }catch(e){ throw er("Googleにログインできませんでした。もう一度お試しください"); } }
+  const cut=x=>x.slice(x.indexOf("|")+1), cid=k.slice(0,k.indexOf("|")), rid=v.rid||cut(k);
+  try{ await gApi(`/calendars/${enc(cid)}/events/${enc(rid)}`,{method:"DELETE"}); }
+  catch(e){ if(e.code!==404&&e.code!==410) throw e; }
+  for(const [kk,vv] of Object.entries(G.gev)) if((vv.rid||cut(kk))===rid) delete G.gev[kk]; // 毎年の予定は 全部の年を けす
+  gSave(); gRebuild();
+}
 // 設定の中の Google の らん
 function gPanel(){
   const on=!G.off; // はじめは オン。前田さんが オフに した時だけ オフ
@@ -1062,7 +1085,7 @@ $("gOn").addEventListener("change",async e=>{
 $("gSyncBtn").addEventListener("click",()=>gSync(true));
 function gStop(){
   try{ if(G.tok&&window.google&&google.accounts&&google.accounts.oauth2) google.accounts.oauth2.revoke(G.tok,()=>{}); }catch(e){}
-  G={map:{},gev:{},sel:[],cals:[],off:true}; gSave(); gRebuild(); render(); gPanel(); gStatus("");
+  G={map:{},gev:{},del:{},sel:[],cals:[],off:true}; gSave(); gRebuild(); render(); gPanel(); gStatus("");
   $("setMsg").textContent="同期を中断しました";
 }
 $("openSet").addEventListener("click",gPanel);
