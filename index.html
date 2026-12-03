@@ -198,6 +198,7 @@ label.sw.ph{margin:0;overflow:hidden}
 .seg button:disabled{cursor:default}
 .span{display:flex;align-items:center;gap:4px;min-width:0;flex:1}
 .span.off{visibility:hidden}
+.span.one .rto{display:none}
 .dbox{position:relative;flex:none;width:64px;display:flex;align-items:center;justify-content:center;min-height:34px;margin:0;letter-spacing:0;color:var(--ink);font-family:var(--display);font-stretch:75%;font-weight:800;font-size:16px;border-radius:6px;background:var(--well);border:1px solid var(--wellbd);box-shadow:inset 2px 2px 5px var(--sh2),inset -2px -2px 4px var(--hi);cursor:pointer}
 .dbox input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0;min-height:0}
 #inPlan{margin-bottom:8px}
@@ -295,7 +296,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
     </div></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.2.2</div>
+  <div class="ver">v1.3.0</div>
 </div>
 <div class="sheet" id="findSheet" role="dialog" aria-modal="true" aria-labelledby="findTitle">
   <div class="sh-top"><div class="sh-date" id="findTitle" style="font-size:20px">検索</div><span style="flex:1"></span><button type="button" class="ib" id="findClose" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -338,8 +339,8 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
     </div>
     <div class="span off" id="spanBox">
       <label class="dbox"><span id="tFrom"></span><input type="date" id="inFrom" aria-label="開始"></label>
-      <span>〜</span>
-      <label class="dbox"><span id="tTo"></span><input type="date" id="inTo" aria-label="終了"></label>
+      <span class="rto">〜</span>
+      <label class="dbox rto"><span id="tTo"></span><input type="date" id="inTo" aria-label="終了"></label>
     </div>
   </div>
   <input type="text" id="inPlan" aria-label="予定">
@@ -557,6 +558,7 @@ function render(){
 }
 
 // シート：その日の予定を1件ずつページで見る。外をタップすると保存して閉じる
+let movedTo=null; // 日づけをうつした先の日
 let cur=null, pages=[], pi=0, mode="day", snap0="", gAsk=null;
 const $=id=>document.getElementById(id);
 function buildPages(){
@@ -564,7 +566,9 @@ function buildPages(){
 }
 function setMode(mm){
   mode=mm; $("mDay").classList.toggle("on",mm==="day"); $("mRange").classList.toggle("on",mm==="range"); $("mYear").classList.toggle("on",mm==="year");
-  $("spanBox").classList.toggle("off",mm!=="range");
+  $("spanBox").classList.toggle("off",mm==="year"); // 1日の予定も日づけを出す（毎年は出さない）
+  $("spanBox").classList.toggle("one",mm==="day");
+  $("inFrom").setAttribute("aria-label",mm==="day"?"日づけ":"開始");
 }
 const formState=()=>JSON.stringify([mode,$("inFrom").value,$("inTo").value,$("inPlan").value.trim(),$("inMemo").value.trim()]);
 function showPage(){
@@ -614,8 +618,10 @@ async function commit(){
       if(p&&p.kind==="range"){ await store.removeRange(p.id); delete ranges[p.id]; }
       const id=(p&&p.kind==="item")?p.id:newId("i-");
       const yearly=mode==="year", old=(p&&p.kind==="item")?items[id]:null;
-      const date=(yearly&&old&&old.yearly)?old.date:cur; // 毎年の予定は、はじめに入れた日をのこす
+      const dayV=$("inFrom").value||cur; // 1日の予定は、えらんだ日に入れる（日づけをうつせる）
+      const date=yearly?((old&&old.yearly)?old.date:cur):dayV; // 毎年の予定は、はじめに入れた日をのこす
       await store.saveItem(id,{kind:"item",date,plan,memo,yearly}); items[id]={date,plan,memo,yearly};
+      if(date!==cur) movedTo=date;
     }
     render(); return true;
   }catch(err){ $("msg").textContent="保存できませんでした。もう一度お試しください"; return false; }
@@ -660,13 +666,13 @@ function closeSheet(){ $("veil").classList.remove("on"); $("sheet").classList.re
 let busy=false;
 async function guarded(fn){ if(!cur||busy) return; busy=true; try{ await fn(); } finally{ busy=false; } }
 // 外をタップ：保存して閉じる
-$("veil").addEventListener("click",()=>{ if(setOpen||findOpen) return; guarded(async()=>{ if(view==="list"||await commit()) closeSheet(); }); });
-$("pList").addEventListener("click",()=>guarded(async()=>{ if(await commit()){ buildPages(); showList(); } }));
+$("veil").addEventListener("click",()=>{ if(setOpen||findOpen) return; guarded(async()=>{ if(view==="list") return closeSheet(); if(await commit()){ if(jumpMoved()) return; closeSheet(); } }); });
+$("pList").addEventListener("click",()=>guarded(async()=>{ if(await commit()){ if(jumpMoved()) return; buildPages(); showList(); } }));
 // キャンセル：いまのページの書きかえをすてて閉じる
 $("close").addEventListener("click",()=>{ if(!busy) closeSheet(); });
-$("pPrev").addEventListener("click",()=>guarded(async()=>{ if(pi>0&&await commit()){ buildPages(); pi=Math.min(pi-1,pages.length-1); showPage(); } }));
-$("pNext").addEventListener("click",()=>guarded(async()=>{ if(await commit()){ buildPages(); if(pi<pages.length-1) pi++; showPage(); } }));
-$("pAdd").addEventListener("click",()=>guarded(async()=>{ if(await commit()){ buildPages(); pi=pages.length; mode="day"; showPage(); $("inPlan").focus(); } }));
+$("pPrev").addEventListener("click",()=>guarded(async()=>{ if(pi>0&&await commit()){ if(jumpMoved()) return; buildPages(); pi=Math.min(pi-1,pages.length-1); showPage(); } }));
+$("pNext").addEventListener("click",()=>guarded(async()=>{ if(await commit()){ if(jumpMoved()) return; buildPages(); if(pi<pages.length-1) pi++; showPage(); } }));
+$("pAdd").addEventListener("click",()=>guarded(async()=>{ if(await commit()){ if(jumpMoved()) return; buildPages(); pi=pages.length; mode="day"; showPage(); $("inPlan").focus(); } }));
 $("mDay").addEventListener("click",()=>{setMode("day");$("msg").textContent="";});
 $("mRange").addEventListener("click",()=>{setMode("range");$("msg").textContent="";});
 $("mYear").addEventListener("click",()=>{setMode("year");$("msg").textContent="";});
@@ -704,7 +710,7 @@ function cellLong(s){ if(copyOn) return;
 }
 $("pCopy").addEventListener("click",()=>guarded(async()=>{
   if(pi>=pages.length||pages[pi].kind!=="item") return;
-  const id=pages[pi].id; if(!await commit()) return; const v=IT(id); if(v) startCopy(v); }));
+  const id=pages[pi].id; if(!await commit()) return; movedTo=null; const v=IT(id); if(v) startCopy(v); }));
 
 // 3か月ずつめくる
 function shiftQ(n){ let m=qM+3*n, y=qY; while(m<1){m+=12;y--;} while(m>12){m-=12;y++;} qY=y; qM=m; render(); }
@@ -723,14 +729,20 @@ $("jumpTo").addEventListener("change",e=>{ const v=e.target.value; if(!/^\d{4}-\
 // 日づけをめくる（いまのページを保存してから）
 function shiftDay(n){
   const d=toDate(cur); d.setUTCDate(d.getUTCDate()+n);
-  const s2=`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`;
+  goDay(`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`);
+}
+// その日の一覧をひらく（3か月の外なら、カレンダーもめくる）
+function goDay(s2){
   const y2=Number(s2.slice(0,4)), m2=Number(s2.slice(5,7));
   const idx=(y2-qY)*12+(m2-qM);
   if(idx<0||idx>2){ qY=y2; qM=m2; render(); }
   openSheet(s2);
 }
-$("dPrev").addEventListener("click",()=>guarded(async()=>{ if(await commit()) shiftDay(-1); }));
-$("dNext").addEventListener("click",()=>guarded(async()=>{ if(await commit()) shiftDay(1); }));
+$("dPrev").addEventListener("click",()=>guarded(async()=>{ if(await commit()){ if(jumpMoved()) return; shiftDay(-1); } }));
+$("dNext").addEventListener("click",()=>guarded(async()=>{ if(await commit()){ if(jumpMoved()) return; shiftDay(1); } }));
+// 日づけをうつしたら、うつした先の日の一覧を出す
+function jumpMoved(){ if(!movedTo) return false; const s2=movedTo; movedTo=null;
+  goDay(s2); $("msg").textContent=`${Number(s2.slice(5,7))}/${Number(s2.slice(8,10))} にうつしました`; return true; }
 // ×：いまのページの予定を削除
 $("clear").addEventListener("click",()=>guarded(async()=>{
   if(pi>=pages.length){ buildPages(); showList(); return; } // 新規：書いた字をすてて一覧へ
