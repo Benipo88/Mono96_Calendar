@@ -299,7 +299,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
     </div></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.4.1</div>
+  <div class="ver">v1.4.2</div>
 </div>
 <div class="sheet" id="findSheet" role="dialog" aria-modal="true" aria-labelledby="findTitle">
   <div class="sh-top"><div class="sh-date" id="findTitle" style="font-size:20px">検索</div><span style="flex:1"></span><button type="button" class="ib" id="findClose" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -581,7 +581,7 @@ function shHead(s){ const dt=toDate(s);
   $("shDow").textContent=["S","M","T","W","T","F","S"][dt.getUTCDay()]; }
 // 1日の予定を書いているときだけ、上の日づけをタップでカレンダーを出す
 let dayRo=false;
-function dayPickOn(){ const on=(view==="edit"&&mode==="day"&&!dayRo)||(view==="list"&&sel.size>0); $("inDay").disabled=!on;
+function dayPickOn(){ const on=(view==="edit"&&mode==="day"&&!dayRo)||(view==="list"&&(sel.size>0||pages.length===1)); /* 一覧に1件だけなら☑なしでもよい */ $("inDay").disabled=!on;
   if(!on&&cur){ $("inDay").value=cur; shHead(cur); } }
 $("inDay").addEventListener("change",()=>{ const v=$("inDay").value||cur; if(!$("inDay").value) $("inDay").value=cur; shHead(v);
   if(view==="list"){ askMoveTo(v); return; }
@@ -793,20 +793,21 @@ $("askYes").addEventListener("click",()=>guarded(async()=>{
 }));
 
 // 一覧で☑をつけて、上の日づけをタップ → えらんだ日にまとめて移動（たしかめてから）
-let mvTo=null;
+let mvTo=null, mvList=[];
 const canMove=p=>p&&p.kind==="item"&&!isG(p.id)&&items[p.id]&&!items[p.id].yearly; // 1日の予定だけ
 $("inDay").closest("label").addEventListener("click",()=>{
   if(view==="list"&&!sel.size&&pages.length) $("msg").textContent="移動したい予定に☑をつけてから、日づけをタップしてください"; });
 function askMoveTo(v){
   if(v===cur){ mvCancel(); return; }
+  mvList=sel.size?[...sel]:(pages.length===1?[0]:[]); if(!mvList.length){ mvCancel(); return; }
   mvTo=v; $("askDel").hidden=true; $("msg").textContent="";
-  $("mvTxt").textContent=`${sel.size}件の予定を ${Number(v.slice(5,7))}/${Number(v.slice(8,10))} に移動しますか。`;
+  $("mvTxt").textContent=`${mvList.length}件の予定を ${Number(v.slice(5,7))}/${Number(v.slice(8,10))} に移動しますか。`;
   $("askMove").hidden=false; $("mvNo").focus();
 }
 function mvCancel(){ mvTo=null; $("askMove").hidden=true; if(cur){ $("inDay").value=cur; shHead(cur); } }
 $("mvNo").addEventListener("click",mvCancel);
 $("mvYes").addEventListener("click",()=>guarded(async()=>{
-  const v=mvTo; if(!v) return; const list=[...sel].map(i=>pages[i]).filter(p=>p);
+  const v=mvTo; if(!v) return; const list=mvList.map(i=>pages[i]).filter(p=>p);
   let n=0, ng=0;
   try{
     for(const p of list){
