@@ -299,7 +299,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
     </div></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.4.3</div>
+  <div class="ver">v1.4.4</div>
 </div>
 <div class="sheet" id="findSheet" role="dialog" aria-modal="true" aria-labelledby="findTitle">
   <div class="sh-top"><div class="sh-date" id="findTitle" style="font-size:20px">検索</div><span style="flex:1"></span><button type="button" class="ib" id="findClose" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -481,6 +481,8 @@ let ranges={};   // id -> {title,memo,from,to}  期間の予定
 let store=null;
 const GK="mono96-google";
 let G=(()=>{try{return JSON.parse(localStorage.getItem(GK)||"{}")||{}}catch(e){return {}}})();
+// 同期は はじめは オフ。前田さんが オンに した時だけ オン（v1.4.4より前の つながりは いったん オフ）
+if(!G.on) G={};
 G.map=G.map||{}; G.gev=G.gev||{}; G.del=G.del||{}; G.sel=[]; G.cals=[];
 if(G.calId) for(const k of Object.keys(G.gev)) if(!k.startsWith(G.calId+"|")) delete G.gev[k];
 const gSave=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}};
@@ -1128,15 +1130,15 @@ async function gDelG(gid){
 }
 // 設定の中の Google の らん
 function gPanel(){
-  const on=!G.off; // はじめは オン。前田さんが オフに した時だけ オフ
+  const on=!!G.on; // はじめは オフ。前田さんが オンに した時だけ オン
   $("gOn").checked=on;
   $("gSyncBtn").hidden=!on; // 同期しない時は 🔄 を かくす
 }
 $("gOn").addEventListener("change",async e=>{
-  if(e.target.checked){ $("setMsg").textContent=""; G.off=false; gSave(); gPanel();
+  if(e.target.checked){ $("setMsg").textContent=""; G.on=true; gSave(); gPanel();
     const ok=await gSync(true);
     if(ok===false){ // うまく いかなかったら スイッチを オフに もどす
-      G.off=true; gSave(); gStatus("");
+      G.on=false; gSave(); gStatus("");
       $("setMsg").textContent="Google Calendarと同期できませんでした。\n少し待ってから、もう一度 同期をONにしてください"; }
     gPanel(); }
   else gStop();
@@ -1144,13 +1146,13 @@ $("gOn").addEventListener("change",async e=>{
 $("gSyncBtn").addEventListener("click",()=>gSync(true));
 function gStop(){
   try{ if(G.tok&&window.google&&google.accounts&&google.accounts.oauth2) google.accounts.oauth2.revoke(G.tok,()=>{}); }catch(e){}
-  G={map:{},gev:{},del:{},sel:[],cals:[],off:true}; gSave(); gRebuild(); render(); gPanel(); gStatus("");
+  G={map:{},gev:{},del:{},sel:[],cals:[]}; gSave(); gRebuild(); render(); gPanel(); gStatus("");
   $("setMsg").textContent="同期を中断しました";
 }
 $("openSet").addEventListener("click",gPanel);
 gPanel();
 // ひらいた時：合いかぎが まだ 生きていれば 自動で つなぐ
-if(!G.off){ if(G.calId&&gTokOk()) gSync(false); else gStatus("🔄を押すと、Google Calendarと同期します"); }
+if(G.on){ if(G.calId&&gTokOk()) gSync(false); else gStatus("🔄を押すと、Google Calendarと同期します"); }
 
 
 // アカウントに保存（ほかの日に開いても残る）
