@@ -299,7 +299,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
     </div></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.4.4</div>
+  <div class="ver">v1.4.5</div>
 </div>
 <div class="sheet" id="findSheet" role="dialog" aria-modal="true" aria-labelledby="findTitle">
   <div class="sh-top"><div class="sh-date" id="findTitle" style="font-size:20px">検索</div><span style="flex:1"></span><button type="button" class="ib" id="findClose" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -527,22 +527,25 @@ function render(){
     let L=laneEnd.findIndex(e=>e<r.from); if(L<0){L=laneEnd.length;laneEnd.push(r.to);} else laneEnd[L]=r.to; laneOf[id]=L; });
   const rowLanes={};
   let idx=lead;
+  // 月ごとに行を分ける（前の月と同じ行に ならべない）
+  const RW=i=>Math.floor(i/7);
   for(let k=0;k<3;k++){
     let m=qM+k, Y=qY; if(m>12){m-=12;Y++;}
     const days=new Date(Date.UTC(Y,m,0)).getUTCDate();
-    const r1=Math.floor(idx/7), r2=Math.floor((idx+days-1)/7);
+    if(k>0&&idx%7) idx+=7; // 月のはじめが週の途中なら、曜日の位置はそのままで 次の行へ
+    const r1=RW(idx), r2=RW(idx+days-1);
     const wm=document.createElement("div"); wm.className="wm";
     wm.style.gridRow=`${r1+1} / ${r2+2}`; wm.style.gridColumn="1 / -1";
     wm.innerHTML=`<span class="mnum">${m}</span>`; g.appendChild(wm);
     for(let d=1;d<=days;d++,idx++){
       const s=key(Y,m,d), inf=info(s), wd=idx%7, rs=rangesOn(s), its=itemsOn(s);
       const b=document.createElement("button"); b.type="button";
-      b.style.gridRow=String(Math.floor(idx/7)+1); b.style.gridColumn=String(wd+1);
+      b.style.gridRow=String(RW(idx)+1); b.style.gridColumn=String(wd+1);
       let cls="cell"; if(wd===6)cls+=" wk"; if(HOLOF(s))cls+=" hol";
       if(rs.length)cls+=" brk"; if(s===TODAY)cls+=" today"; if(d===1&&k>0)cls+=" m1";
       b.className=cls;
       let bars="";
-      for(const [id,r] of rs){ const L=laneOf[id]||0, row=Math.floor(idx/7);
+      for(const [id,r] of rs){ const L=laneOf[id]||0, row=RW(idx);
         rowLanes[row]=Math.max(rowLanes[row]||0,L+1);
         let c="bar"; if(r.from===s) c+=" rs-s"; if(r.to===s) c+=" rs-e";
         if(wd===6&&r.to!==s) c+=" rs-wo"; if(wd===0&&r.from!==s) c+=" rs-wi";
