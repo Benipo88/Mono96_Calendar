@@ -70,7 +70,7 @@ section.month+section.month .mhead{top:20px}
 .dow{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:12px;text-align:center;color:var(--sub);padding:2px 0;letter-spacing:.1em}
 .dow.wk{color:var(--wk)}
 .cell.wk:not(.hol):not(.today) .n{color:var(--wk)}
-.cell{position:relative;min-height:37px;border:0;background:none;color:inherit;font:inherit;padding:2px 2px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
+.cell{position:relative;min-height:41px;border:0;background:none;color:inherit;font:inherit;padding:2px 2px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
 .cell.empty{cursor:default}
 .cell:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .n{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;font-family:var(--display);font-stretch:75%;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
@@ -299,7 +299,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
     </div></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.4.7</div>
+  <div class="ver">v1.4.8</div>
 </div>
 <div class="sheet" id="findSheet" role="dialog" aria-modal="true" aria-labelledby="findTitle">
   <div class="sh-top"><div class="sh-date" id="findTitle" style="font-size:20px">検索</div><span style="flex:1"></span><button type="button" class="ib" id="findClose" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
