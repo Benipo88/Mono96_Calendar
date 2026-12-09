@@ -299,7 +299,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
     </div></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.4.8</div>
+  <div class="ver">v1.4.9</div>
 </div>
 <div class="sheet" id="findSheet" role="dialog" aria-modal="true" aria-labelledby="findTitle">
   <div class="sh-top"><div class="sh-date" id="findTitle" style="font-size:20px">検索</div><span style="flex:1"></span><button type="button" class="ib" id="findClose" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -464,7 +464,10 @@ const isFullMoon=s=>phases(Number(s.slice(0,4))).fulls.includes(s);
 const _t=new Date(); const TODAY=`${_t.getFullYear()}-${String(_t.getMonth()+1).padStart(2,"0")}-${String(_t.getDate()).padStart(2,"0")}`;
 const DOW=["日","月","火","水","木","金","土"];
 const HOLOF=s=>holidays(Number(s.slice(0,4)))[s];
-let qY=Number(TODAY.slice(0,4)), qM=Number(TODAY.slice(5,7)); // 表示している3か月（今月が一番上）
+let qY, qM; // 表示している3か月の一番上の月
+// その月を真ん中にして、前の月・次の月も見えるようにする
+function setMid(y,m){ m--; if(m<1){m=12;y--;} qY=y; qM=m; }
+setMid(Number(TODAY.slice(0,4)), Number(TODAY.slice(5,7)));
 const pad=n=>String(n).padStart(2,"0");
 const key=(y,m,d)=>`${y}-${pad(m)}-${pad(d)}`;
 const toDate=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(Date.UTC(a,b-1,c));};
@@ -515,7 +518,7 @@ function render(){
   const root=document.getElementById("months"); root.innerHTML="";
   const endM=qM+2;
   $("yr").textContent=endM>12?`${qY}–${String(qY+1).slice(2)}`:qY;
-  try{ $("jumpTo").value=`${qY}-${pad(qM)}`; }catch(e){}
+  try{ let jm=qM+1, jy=qY; if(jm>12){jm=1;jy++;} $("jumpTo").value=`${jy}-${pad(jm)}`; }catch(e){}
   // 3か月を1つの表につなげる（31日のつぎは、すぐ1日）
   const sec=document.createElement("section"); sec.className="month";
   const g=document.createElement("div"); g.className="grid";
@@ -745,7 +748,7 @@ function shiftQ(n){ let m=qM+3*n, y=qY; while(m<1){m+=12;y--;} while(m>12){m-=12
   },{passive:true});
   el.addEventListener("touchcancel",()=>{on=false;},{passive:true});
 })();
-$("jumpTo").addEventListener("change",e=>{ const v=e.target.value; if(!/^\d{4}-\d\d$/.test(v)) return; qY=Number(v.slice(0,4)); qM=Number(v.slice(5,7)); render(); });
+$("jumpTo").addEventListener("change",e=>{ const v=e.target.value; if(!/^\d{4}-\d\d$/.test(v)) return; setMid(Number(v.slice(0,4)), Number(v.slice(5,7))); render(); });
 // 日づけをめくる（いまのページを保存してから）
 function shiftDay(n){
   const d=toDate(cur); d.setUTCDate(d.getUTCDate()+n);
@@ -755,7 +758,7 @@ function shiftDay(n){
 function goDay(s2){
   const y2=Number(s2.slice(0,4)), m2=Number(s2.slice(5,7));
   const idx=(y2-qY)*12+(m2-qM);
-  if(idx<0||idx>2){ qY=y2; qM=m2; render(); }
+  if(idx<0||idx>2){ setMid(y2,m2); render(); }
   openSheet(s2);
 }
 $("dPrev").addEventListener("click",()=>guarded(async()=>{ if(await commit()){ if(jumpMoved()) return; shiftDay(-1); } }));
@@ -954,7 +957,7 @@ function doFind(){
 function goFound(r){
   closeFind();
   const y=Number(r.date.slice(0,4)), m=Number(r.date.slice(5,7));
-  qY=y; qM=Math.floor((m-1)/3)*3+1; render();
+  setMid(y,m); render();
   openSheet(r.date);
   if(r.kind!=="hol"){ const i=pages.findIndex(p=>p.kind===r.kind&&p.id===r.id); if(i>=0) showEdit(i); }
 }
