@@ -47,6 +47,8 @@ header>*{display:block;line-height:.86;margin:0}
 .k.brk{border-radius:2px;width:22px;height:8px;background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 5px)}
 .k.dot::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink)}
 .status:not([hidden]){display:flex;align-items:center}
+/* メッセージが出ている時は、年とメッセージの間をせまくする */
+header.top:has(+ .status:not([hidden])){padding-bottom:1px}
 .status{width:fit-content;max-width:100%;min-height:32px;margin:6px 0 4px;padding:6px 12px;white-space:pre-line;font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;font-size:12px;font-weight:700;line-height:1.5;color:#111111;background:#ffffff;border:1px solid #d9d9d9;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.18);position:relative;z-index:2}
 
 section.month{position:relative;padding-top:0}
@@ -299,7 +301,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
     </div></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.4.9</div>
+  <div class="ver">v1.4.10</div>
 </div>
 <div class="sheet" id="findSheet" role="dialog" aria-modal="true" aria-labelledby="findTitle">
   <div class="sh-top"><div class="sh-date" id="findTitle" style="font-size:20px">検索</div><span style="flex:1"></span><button type="button" class="ib" id="findClose" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1069,7 +1071,7 @@ async function gSync(interactive){
     if(!interactive){ if(G.calId) gStatus("🔄を押すと、Google Calendarと同期します"); return; }
     try{ await gLogin(); }catch(e){ gStatus(e.message); return false; }
   }
-  gBusy=true; gSpin(true); gStatus("Google Calendarと同期しています…"); let ok=false;
+  gBusy=true; gSpin(true); gStatus("Google Calendarと同期中…"); let ok=false;
   try{
     await gEnsureCal();
     const C=enc(G.calId);
