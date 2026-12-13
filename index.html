@@ -205,6 +205,26 @@ label.sw.ph{margin:0;overflow:hidden}
 #inDay:disabled{display:none}
 .dbox{position:relative;flex:none;width:64px;display:flex;align-items:center;justify-content:center;min-height:34px;margin:0;letter-spacing:0;color:var(--ink);font-family:var(--display);font-stretch:75%;font-weight:800;font-size:16px;border-radius:6px;background:var(--well);border:1px solid var(--wellbd);box-shadow:inset 2px 2px 5px var(--sh2),inset -2px -2px 4px var(--hi);cursor:pointer}
 .dbox input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0;min-height:0}
+/* 期間えらびカレンダー：長おししてなぞると期間をえらべる */
+.dbox input[type=date]{pointer-events:none}
+.rp{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;justify-content:flex-end;background:var(--veil)}
+.rp[hidden]{display:none}
+.rp-box{width:100%;max-width:560px;height:80vh;margin:0 auto;display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--bd);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 16px var(--sh),0 -1px 3px var(--sh2);padding:14px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+.rp-top{display:flex;align-items:center;gap:8px;padding:0 4px}
+.rp-sel{flex:1;font-family:var(--display);font-stretch:75%;font-weight:900;font-size:26px;line-height:1.1;letter-spacing:-.01em}
+.rp-hint{font-size:12px;color:var(--sub);padding:2px 4px 8px}
+.rp-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:11px;color:var(--sub);text-align:center;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.rp-list{flex:1;overflow-y:auto;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.rp-mh{font-family:var(--display);font-stretch:68%;font-weight:900;font-size:20px;padding:12px 6px 2px}
+.rp-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px}
+.rp-d{position:relative;height:40px;display:grid;place-items:center;font-family:var(--display);font-stretch:75%;font-weight:800;font-size:17px;cursor:pointer}
+.rp-d.wk{color:var(--wk)}
+.rp-d.hol span{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper)}
+.rp-d.today span{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.rp-d.in{background:var(--rfill)}
+.rp-d.s{border-radius:8px 0 0 8px}.rp-d.e{border-radius:0 8px 8px 0}.rp-d.s.e{border-radius:8px}
+.rp-d.s,.rp-d.e{background:var(--ink);color:var(--paper)}
+.rp-d.s.hol span,.rp-d.e.hol span{background:var(--paper);color:var(--ink)}
 #inPlan{margin-bottom:8px}
 textarea{min-height:72px}
 @media (prefers-reduced-motion:reduce){.sheet,.veil{transition:none}}
@@ -354,6 +374,14 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
   <textarea id="inMemo" aria-label="メモ"></textarea>
   </div>
   <div class="msg" id="msg"></div>
+</div>
+<div class="rp" id="rp" hidden role="dialog" aria-modal="true" aria-labelledby="rpSel">
+  <div class="rp-box">
+    <div class="rp-top"><span class="rp-sel" id="rpSel"></span><button type="button" class="ib" id="rpX" aria-label="とじる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="rp-hint" id="rpHint"></div>
+    <div class="rp-dow"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+    <div class="rp-list" id="rpList"></div>
+  </div>
 </div>
 
 <script>
@@ -623,6 +651,68 @@ function showPage(){
 function showDates(){ const f=v=>v?`${Number(v.slice(5,7))}/${Number(v.slice(8,10))}`:"—";
   $("tFrom").textContent=f($("inFrom").value); $("tTo").textContent=f($("inTo").value); }
 ["inFrom","inTo"].forEach(id=>{ $(id).addEventListener("input",showDates); $(id).addEventListener("change",showDates); });
+// ── 期間えらびカレンダー：長おし→なぞって期間をえらぶ（タップ2回でもえらべる）
+(()=>{
+  const rp=$("rp"), list=$("rpList"), HINT="長おしして、なぞるとえらべます（タップ2回でもOK）";
+  let a=null, b=null, cells=[], drag=false, lpT=null, sx=0, sy=0, lx=0, ly=0, tap1=null, raf=0, mDown=null, noClick=false;
+  const md=v=>`${Number(v.slice(5,7))}/${Number(v.slice(8,10))}`;
+  const lohi=()=>a<=b?[a,b]:[b,a];
+  function build(c){
+    list.innerHTML=""; cells=[]; const cy=+c.slice(0,4), cm=+c.slice(5,7), fr=document.createDocumentFragment();
+    for(let k=-12;k<=24;k++){ let Y=cy, m=cm+k; while(m<1){m+=12;Y--;} while(m>12){m-=12;Y++;}
+      const h=document.createElement("div"); h.className="rp-mh"; h.textContent=`${Y}年${m}月`; h.dataset.m=key(Y,m,1); fr.appendChild(h);
+      const g=document.createElement("div"); g.className="rp-g"; const off=new Date(Y,m-1,1).getDay(), n=new Date(Y,m,0).getDate();
+      for(let i=0;i<off;i++) g.appendChild(document.createElement("div"));
+      for(let d=1;d<=n;d++){ const s=key(Y,m,d), wd=(off+d-1)%7, e=document.createElement("div");
+        e.className="rp-d"+(wd===6?" wk":"")+(HOLOF(s)?" hol":"")+(s===TODAY?" today":""); e.dataset.d=s; e.innerHTML=`<span>${d}</span>`; g.appendChild(e); cells.push(e); }
+      fr.appendChild(g); }
+    list.appendChild(fr);
+  }
+  function paint(){ const [lo,hi]=lohi();
+    for(const e of cells){ const d=e.dataset.d; e.classList.toggle("in",d>=lo&&d<=hi); e.classList.toggle("s",d===lo); e.classList.toggle("e",d===hi); }
+    $("rpSel").textContent=lo===hi?md(lo):`${md(lo)} 〜 ${md(hi)}`;
+  }
+  function open(){
+    if($("inFrom").disabled) return;
+    a=$("inFrom").value||cur; b=$("inTo").value||a; tap1=null; drag=false;
+    build(a); paint(); $("rpHint").textContent=HINT; rp.hidden=false;
+    const mh=list.querySelector(`.rp-mh[data-m="${a.slice(0,8)}01"]`); if(mh) list.scrollTop=mh.offsetTop-list.offsetTop-8;
+  }
+  function close(){ rp.hidden=true; drag=false; stopAuto(); cancelLp(); }
+  function done(){ const [lo,hi]=lohi(); $("inFrom").value=lo; $("inTo").value=hi;
+    $("inFrom").dispatchEvent(new Event("change")); $("inTo").dispatchEvent(new Event("change")); close(); }
+  const cellAt=(x,y)=>{ const el=document.elementFromPoint(x,y); return el&&el.closest?el.closest(".rp-d[data-d]"):null; };
+  function track(){ const r=list.getBoundingClientRect(), c=cellAt(lx,Math.max(r.top+20,Math.min(r.bottom-20,ly))); if(c&&c.dataset.d!==b){ b=c.dataset.d; paint(); } }
+  // 指が上・下のはしに来たら、自動でスクロール（月をまたげる）
+  function autoLoop(){ raf=0; if(!drag) return; const r=list.getBoundingClientRect(), Z=64; let v=0;
+    if(ly<r.top+Z) v=-Math.ceil((r.top+Z-ly)/4); else if(ly>r.bottom-Z) v=Math.ceil((ly-(r.bottom-Z))/4);
+    if(v){ list.scrollTop+=Math.max(-14,Math.min(14,v)); track(); raf=requestAnimationFrame(autoLoop); } }
+  const auto=()=>{ if(!raf) raf=requestAnimationFrame(autoLoop); };
+  function stopAuto(){ if(raf) cancelAnimationFrame(raf); raf=0; }
+  function cancelLp(){ if(lpT){ clearTimeout(lpT); lpT=null; } }
+  function startDrag(c){ drag=true; tap1=null; a=b=c.dataset.d; paint(); $("rpHint").textContent="そのまま なぞって、はなすと決まります"; if(navigator.vibrate) try{navigator.vibrate(15);}catch(e){} }
+  // スマホ：長おし（0.4秒）でなぞりモード。すぐ動かしたらふつうのスクロール
+  list.addEventListener("touchstart",e=>{ cancelLp(); if(e.touches.length!==1) return; const t=e.touches[0], c=cellAt(t.clientX,t.clientY); if(!c) return;
+    sx=lx=t.clientX; sy=ly=t.clientY; lpT=setTimeout(()=>{ lpT=null; startDrag(c); },400); },{passive:true});
+  list.addEventListener("touchmove",e=>{ const t=e.touches[0]; lx=t.clientX; ly=t.clientY;
+    if(lpT&&Math.hypot(lx-sx,ly-sy)>10) cancelLp();
+    if(!drag) return; e.preventDefault(); track(); auto(); },{passive:false});
+  list.addEventListener("touchend",e=>{ cancelLp(); if(drag){ e.preventDefault(); drag=false; stopAuto(); noClick=true; setTimeout(()=>noClick=false,400); done(); } });
+  list.addEventListener("touchcancel",()=>{ cancelLp(); if(drag){ drag=false; stopAuto(); paint(); } });
+  list.addEventListener("contextmenu",e=>e.preventDefault());
+  // パソコン：おしたまま動かすとなぞりモード
+  list.addEventListener("mousedown",e=>{ const c=cellAt(e.clientX,e.clientY); mDown=c; });
+  window.addEventListener("mousemove",e=>{ if(rp.hidden||!mDown||!(e.buttons&1)) return; lx=e.clientX; ly=e.clientY;
+    if(!drag){ const c=cellAt(lx,ly); if(c&&c!==mDown) { startDrag(mDown); } else return; } track(); auto(); });
+  window.addEventListener("mouseup",()=>{ mDown=null; if(drag&&!rp.hidden){ drag=false; stopAuto(); noClick=true; setTimeout(()=>noClick=false,400); done(); } });
+  // タップ2回：はじめの日 → さいごの日
+  list.addEventListener("click",e=>{ if(noClick||drag) return; const c=e.target.closest(".rp-d[data-d]"); if(!c) return;
+    if(!tap1){ tap1=c.dataset.d; a=b=tap1; paint(); $("rpHint").textContent="さいごの日をタップ（同じ日なら1日だけ）"; }
+    else { a=tap1; b=c.dataset.d; done(); } });
+  $("rpX").addEventListener("click",close);
+  rp.addEventListener("click",e=>{ if(e.target===rp) close(); });
+  document.querySelectorAll("#spanBox .dbox").forEach(l=>l.addEventListener("click",e=>{ e.preventDefault(); open(); }));
+})();
 // いまのページを保存する。保存できないときは false
 async function commit(){
   if(pi<pages.length&&isG(pages[pi].id)) return true;
