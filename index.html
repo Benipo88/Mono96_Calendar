@@ -288,6 +288,19 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
 .copybar .ct{min-width:0;white-space:pre-line;overflow-wrap:anywhere}
 .copybar button{flex:none;font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--paper);border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
 .copying .cell{outline:1px dashed var(--sub);outline-offset:-2px}
+
+/* 家族とつなぐ（Supabase） */
+input[type=email]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--well);border:1px solid var(--wellbd);box-shadow:inset 2px 2px 5px var(--sh2),inset -2px -2px 4px var(--hi);border-radius:6px;padding:10px 12px;box-sizing:border-box}
+.sbrow{display:flex;gap:8px;margin-top:8px;max-width:420px}
+.sbrow .save,.sbrow .clear{padding:10px 12px}
+.sbwho{font-size:14px;margin-top:8px;word-break:break-all}
+.shsw{margin-top:10px}
+.mlist{margin-top:10px;border-top:1px solid var(--line)}
+.mrow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.mrow input{width:20px;height:20px;accent-color:var(--ink);margin:0;flex:none}
+.mrow .md{flex:none;width:7.8em;letter-spacing:0;color:var(--sub);font-size:12px}
+.mrow .mt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtxt{font-size:13px;line-height:1.6;margin-top:6px;white-space:pre-line}
 </style>
 
 <div id="bgPhoto" hidden></div>
@@ -319,9 +332,24 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
     <label class="sw ph" id="phPick" for="phFile" aria-label="写真をえらぶ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" id="phFile" accept="image/*" class="fpick"></label>
     <button type="button" class="ib sm2" id="phDel" aria-label="写真をけす" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div></div>
+  <div class="sttl">家族とつなぐ</div>
+  <div id="sbOut"><div class="sbrow"><input type="email" id="sbMail" placeholder="ログインのメールアドレス" autocomplete="email" inputmode="email"></div>
+    <div class="sbrow"><button type="button" id="sbSend" class="save">ログインのメールを送る</button></div></div>
+  <div id="sbIn" hidden><div class="sbwho" id="sbWho"></div>
+    <div class="sbrow"><button type="button" id="sbNow" class="save">今すぐ同期</button><button type="button" id="sbLogout" class="clear">ログアウト</button></div></div>
+  <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.4.13</div>
+  <div class="ver">v1.5.0</div>
+</div>
+<div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
+  <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
+  <div class="mtxt">今の予定をSupabaseに移します。
+家族に見せたい予定だけ ☑ をつけてください。
+☑ がない予定は「自分だけ」になります（あとで1件ずつ変えられます）。</div>
+  <div class="mlist" id="migList"></div>
+  <div class="sbrow" style="max-width:none;margin-top:14px"><button type="button" id="migGo" class="save">この内容で移す</button></div>
+  <div class="msg" id="migMsg"></div>
 </div>
 <div class="sheet" id="findSheet" role="dialog" aria-modal="true" aria-labelledby="findTitle">
   <div class="sh-top"><div class="sh-date" id="findTitle" style="font-size:20px">検索</div><span style="flex:1"></span><button type="button" class="ib" id="findClose" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -372,6 +400,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
   </div>
   <input type="text" id="inPlan" aria-label="予定">
   <textarea id="inMemo" aria-label="メモ"></textarea>
+  <label class="gcal gsync shsw" id="shareRow" hidden><span>家族に見せる</span><input type="checkbox" role="switch" id="inShare"></label>
   </div>
   <div class="msg" id="msg"></div>
 </div>
@@ -612,7 +641,7 @@ function setMode(mm){
   $("spanBox").classList.toggle("off",mm!=="range");
   dayPickOn();
 }
-const formState=()=>JSON.stringify([mode,$("inDay").value,$("inFrom").value,$("inTo").value,$("inPlan").value.trim(),$("inMemo").value.trim()]);
+const formState=()=>JSON.stringify([mode,$("inDay").value,$("inFrom").value,$("inTo").value,$("inPlan").value.trim(),$("inMemo").value.trim(),$("inShare").checked]);
 // 上の日づけ（月/日と曜日）を出す
 function shHead(s){ const dt=toDate(s);
   $("shDate").innerHTML=`<span class="mo">${dt.getUTCMonth()+1}</span><span class="sl">/</span><span class="dy">${dt.getUTCDate()}</span>`;
@@ -638,6 +667,7 @@ function showPage(){
     else { const r=RG(p.id); setMode("range"); $("inFrom").value=r.from; $("inTo").value=r.to; $("inPlan").value=r.title||""; $("inMemo").value=r.memo||""; }
   }
   const ro=!isNew&&isG(pages[pi].id);
+  $("shareRow").hidden=!(S.migrated&&sbUser)||ro; $("inShare").checked=!isNew&&!!S.shared[pages[pi].id]; $("inShare").disabled=ro; // 新しい予定は「自分だけ」から
   if(cur){ $("inDay").value=cur; shHead(cur); } dayRo=ro; dayPickOn();
   showDates(); $("msg").textContent=""; snap0=formState(); autoYear=false;
   ["inPlan","inMemo","inFrom","inTo","mDay","mRange","mYear"].forEach(i=>{$(i).disabled=ro;});
@@ -727,12 +757,12 @@ async function commit(){
       if(from>to){$("msg").textContent="終了日は、開始日より後にしてください";return false;}
       if(!plan){$("msg").textContent="予定を入力してください";return false;}
       if(p&&p.kind==="item"){ await store.removeItem(p.id); delete items[p.id]; }
-      const id=(p&&p.kind==="range")?p.id:newId("r-");
+      const id=(p&&p.kind==="range")?p.id:newId("r-"); shSet(id);
       await store.saveRange(id,{kind:"range",title:plan,memo,from,to}); ranges[id]={title:plan,memo,from,to};
     } else {
       if(!plan&&!memo){ if(p&&p.kind==="item"){ await store.removeItem(p.id); delete items[p.id]; } else if(p){ $("msg").textContent="メモを入力してください"; return false; } render(); return true; }
       if(p&&p.kind==="range"){ await store.removeRange(p.id); delete ranges[p.id]; }
-      const id=(p&&p.kind==="item")?p.id:newId("i-");
+      const id=(p&&p.kind==="item")?p.id:newId("i-"); shSet(id);
       const yearly=mode==="year", old=(p&&p.kind==="item")?items[id]:null;
       const dayV=$("inDay").value||cur; // 1日の予定は、上の日づけでえらんだ日に入れる（日づけをうつせる）
       const date=yearly?((old&&old.yearly)?old.date:cur):dayV; // 毎年の予定は、はじめに入れた日をのこす
@@ -1252,6 +1282,141 @@ gPanel();
 // ひらいた時：合いかぎが まだ 生きていれば 自動で つなぐ
 if(G.on){ if(G.calId&&gTokOk()) gSync(false); else gStatus("🔄を押すと、Google Calendarと同期します"); }
 
+
+// ===== 家族とつなぐ（Supabase） =====
+// スマホの中（localStorage）が手元のひかえ。電波があるときにSupabaseへ送り、Supabaseの内容を読みこむ
+const SB_URL="https://dklbteqstmogvqtufgme.supabase.co";
+const SB_KEY="sb_publishable_MGRK41nQhRupNdfwwNZ5yQ_guXBCHPL"; // 公開用の鍵（見られても大丈夫。守りは行ごとの鍵）
+const SK="mono96-sb";
+let S=(()=>{try{return JSON.parse(localStorage.getItem(SK)||"{}")||{}}catch(e){return {}}})();
+S.shared=S.shared||{}; S.dirty=S.dirty||{}; S.del=S.del||{};
+const sSave=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+let sb=null, sbUser=null, sbBusy=false, sbAgain=false, sbTimer=null;
+function shSet(id){ if($("inShare").checked) S.shared[id]=true; else delete S.shared[id]; sSave(); }
+function sbMsg(t){ $("sbMsg").textContent=t||""; }
+// 予定名の中の時刻を読む（10:30／10時／10時半／午後3時）
+function sbTime(t){
+  t=String(t||"").normalize("NFKC");
+  let m=t.match(/(\d{1,2}):(\d{2})/);
+  if(m&&+m[1]<24&&+m[2]<60) return `${pad(+m[1])}:${m[2]}`;
+  m=t.match(/(午後|PM|pm)?\s*(\d{1,2})時(半|(\d{1,2})分)?/);
+  if(m){ let h=+m[2]; if(m[1]&&h<12) h+=12; const mi=m[3]==="半"?30:(m[4]?+m[4]:0);
+    if(h<24&&mi<60) return `${pad(h)}:${pad(mi)}`; }
+  return null;
+}
+function sbRow(id){
+  const base={owner_id:sbUser.id,client_id:id,shared:!!S.shared[id]};
+  if(items[id]){ const v=items[id];
+    return {...base,title:v.plan||"",memo:v.memo||"",start_date:v.date,end_date:null,start_time:sbTime(v.plan),yearly:!!v.yearly}; }
+  if(ranges[id]){ const r=ranges[id];
+    return {...base,title:r.title||"",memo:r.memo||"",start_date:r.from,end_date:r.to,start_time:null,yearly:false}; }
+  return null;
+}
+const sbErr=e=>e&&e.code==="42501"?"家族の名簿に登録されていないため、保存できません":"Supabaseに接続できませんでした\n（"+((e&&e.message)||e)+"）";
+async function sbSync(){
+  if(!sb||!sbUser||!S.migrated) return false;
+  if(!navigator.onLine){ sbMsg("電波がありません。つながったら送ります"); return false; }
+  if(sbBusy){ sbAgain=true; return false; }
+  sbBusy=true; let ok=false;
+  try{
+    // 1) 消した予定を消す
+    const dels=Object.keys(S.del);
+    if(dels.length){
+      const {error}=await sb.from("events").delete().eq("owner_id",sbUser.id).in("client_id",dels);
+      if(error) throw error;
+      for(const k of dels) delete S.del[k]; sSave();
+    }
+    // 2) 書いた予定を送る
+    const ids=Object.keys(S.dirty), rows=ids.map(sbRow).filter(Boolean);
+    for(let i=0;i<rows.length;i+=200){
+      const {error}=await sb.from("events").upsert(rows.slice(i,i+200),{onConflict:"owner_id,client_id"});
+      if(error) throw error;
+    }
+    for(const k of ids) delete S.dirty[k]; sSave();
+    // 3) 自分の予定を読みこむ（ほかのスマホで書いた予定も入る）
+    const {data,error}=await sb.from("events").select("client_id,title,memo,start_date,end_date,yearly,shared").eq("owner_id",sbUser.id);
+    if(error) throw error;
+    const sheetOpen=$("sheet").classList.contains("on");
+    if(Object.keys(S.dirty).length||Object.keys(S.del).length||sheetOpen||busy){ sbAgain=true; } // 書いている間は入れかえない
+    else {
+      const ni={}, nr={}, sh={};
+      for(const r of data||[]){ const id=r.client_id; if(!id) continue; if(r.shared) sh[id]=true;
+        if(r.end_date) nr[id]={title:r.title||"",memo:r.memo||"",from:r.start_date,to:r.end_date};
+        else ni[id]={date:r.start_date,plan:r.title||"",memo:r.memo||"",yearly:!!r.yearly}; }
+      items=ni; ranges=nr; S.shared=sh; S.last=Date.now(); lsWrite(); sSave(); render();
+    }
+    sbMsg("同期しました（"+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+"）"); ok=true;
+  }catch(e){ sbMsg(sbErr(e)); gStatus(sbErr(e),6); }
+  finally{
+    sbBusy=false;
+    if(sbAgain){ sbAgain=false; clearTimeout(sbTimer); sbTimer=setTimeout(sbSync,3000); }
+  }
+  return ok;
+}
+function sbQueue(){ if(!sbUser||!S.migrated) return; clearTimeout(sbTimer); sbTimer=setTimeout(sbSync,1500); }
+// 書いたり消したりしたら、おぼえておいて送る（電波がなければ、もどったときに送る）
+["saveItem","removeItem","saveRange","removeRange"].forEach(k=>{ const f=store[k]; store[k]=async(...a)=>{ const r=await f(...a); const id=a[0];
+  if(k.startsWith("remove")){ delete S.dirty[id]; delete S.shared[id]; S.del[id]=1; } else { delete S.del[id]; S.dirty[id]=1; }
+  sSave(); sbQueue(); return r; }; });
+// はじめてログインしたとき：移す予定をえらぶ
+function sbMigOpen(){
+  const list=[
+    ...Object.entries(items).map(([id,v])=>({id,d:v.date,t:v.plan||(v.memo||"").split("\n")[0]||"（名前なし）",k:v.yearly?"（毎年）":""})),
+    ...Object.entries(ranges).map(([id,r])=>({id,d:r.from,t:r.title||"（名前なし）",k:`（〜${md(r.to)}）`}))
+  ].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  if(!list.length){ sbMigDone([]); return; }
+  const box=$("migList"); box.innerHTML="";
+  for(const x of list){
+    const l=document.createElement("label"); l.className="mrow";
+    l.innerHTML=`<input type="checkbox" data-id="${esc(x.id)}"${S.shared[x.id]?" checked":""}><span class="md">${ymdS(x.d)}</span><span class="mt">${esc(x.t)}${esc(x.k)}</span>`;
+    box.appendChild(l);
+  }
+  $("migMsg").textContent=`${list.length}件の予定があります`;
+  $("veil").classList.add("on"); $("migSheet").classList.add("on");
+}
+function sbMigDone(chosen){
+  try{ localStorage.setItem(LS+"-backup",JSON.stringify({v:3,items,ranges,at:Date.now()})); }catch(e){} // 念のための控え
+  S.shared={}; for(const id of chosen) S.shared[id]=true;
+  for(const id of [...Object.keys(items),...Object.keys(ranges)]) S.dirty[id]=1;
+  S.migrated=true; sSave();
+  $("migSheet").classList.remove("on"); $("veil").classList.remove("on");
+  sbPanel(); sbSync();
+}
+$("migGo").addEventListener("click",()=>sbMigDone([...$("migList").querySelectorAll("input:checked")].map(c=>c.dataset.id)));
+// 設定の中の「家族とつなぐ」
+function sbPanel(){
+  $("sbOut").hidden=!!sbUser; $("sbIn").hidden=!sbUser;
+  $("sbWho").textContent=sbUser?`ログイン中：${sbUser.email||""}`:"";
+}
+$("sbSend").addEventListener("click",async()=>{
+  const mail=$("sbMail").value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ sbMsg("メールアドレスを入力してください"); return; }
+  if(!sb){ sbMsg("準備中です。少し待ってから、もう一度押してください"); return; }
+  $("sbSend").disabled=true; sbMsg("送っています…");
+  // 名簿の人だけ：Supabaseに登録されていないメールでは、新しいユーザーを作らない
+  const {error}=await sb.auth.signInWithOtp({email:mail,options:{shouldCreateUser:false}});
+  $("sbSend").disabled=false;
+  sbMsg(error?"送れませんでした（"+error.message+"）":"メールを送りました。\n届いたリンクを押すと、MONO96が開いてログインします");
+});
+$("sbNow").addEventListener("click",()=>{ sbMsg("同期中…"); sbSync(); });
+$("sbLogout").addEventListener("click",async()=>{ try{ await sb.auth.signOut(); }catch(e){} sbUser=null; sbPanel(); sbMsg("ログアウトしました（スマホの中の予定は残ります）"); });
+$("openSet").addEventListener("click",sbPanel);
+window.addEventListener("online",()=>sbSync());
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") sbSync(); });
+// Supabaseの部品を読みこむ
+(()=>{
+  const sc=document.createElement("script");
+  sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+  sc.onload=()=>{
+    sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
+    sb.auth.onAuthStateChange((ev,session)=>{
+      const was=sbUser&&sbUser.id; sbUser=session?session.user:null; sbPanel();
+      if(sbUser&&sbUser.id!==was) setTimeout(()=>{ if(!S.migrated) sbMigOpen(); else sbSync(); },0);
+    });
+  };
+  sc.onerror=()=>sbMsg("Supabaseの部品を読みこめませんでした。電波を確かめてください");
+  document.head.appendChild(sc);
+})();
 
 // アカウントに保存（ほかの日に開いても残る）
 (async()=>{
