@@ -2,7 +2,7 @@
 // MONO96 カレンダー：通知を送る係（Supabase Edge Function「mono96-push」）
 // ・mode "key"  ：通知用の公開鍵を返す（はじめての時は鍵を作って保存する）
 // ・mode "test" ：ログイン中の本人に、テスト通知を送る
-// ・mode "cron" ：1分ごとに時計係（pg_cron）から呼ばれ、時間になった通知を送る
+// ・mode "cron" ：30分ごと（毎時0分・30分）に時計係（pg_cron）から呼ばれ、時間になった通知を送る
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -160,8 +160,8 @@ export function plan(ev: Ev, whoTxt: string, nowMs: number): Due[] {
   return out;
 }
 
-// ---------- 1分ごとの仕事 ----------
-const WINDOW = 30 * 60e3; // 時計係が少しおくれても、30分以内なら送る（同じ通知は2回送らない）
+// ---------- 30分ごとの仕事 ----------
+const WINDOW = 65 * 60e3; // 時計係は30分ごと。1回とんでも次で送れるよう、65分前までさかのぼる（同じ通知は2回送らない）
 async function runCron() {
   const now = Date.now();
   const today = ymd(new Date(now + 9 * 3600e3));

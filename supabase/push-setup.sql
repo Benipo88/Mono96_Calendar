@@ -33,11 +33,11 @@ create table if not exists public.push_log (
 );
 alter table public.push_log enable row level security;
 
--- ④ 時計係：1分ごとに通知の係（mono96-push）を呼ぶ
+-- ④ 時計係：30分ごと（毎時0分・30分）に通知の係（mono96-push）を呼ぶ
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 select cron.unschedule('mono96-push') where exists (select 1 from cron.job where jobname = 'mono96-push');
-select cron.schedule('mono96-push', '* * * * *', $$
+select cron.schedule('mono96-push', '0,30 * * * *', $$
   select net.http_post(
     url := 'https://dklbteqstmogvqtufgme.supabase.co/functions/v1/mono96-push',
     headers := jsonb_build_object(
