@@ -347,11 +347,13 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
     <div class="sbrow"><input type="password" id="sbPass" placeholder="パスワード" autocomplete="current-password"></div>
     <div class="sbrow"><button type="button" id="sbLogin" class="save">ログイン</button><button type="button" id="sbSend" class="clear">メールで入る</button></div></div>
   <div id="sbIn" hidden><div class="sbwho" id="sbWho"></div>
-    <div class="sbrow"><button type="button" id="sbNow" class="save">今すぐ同期</button><button type="button" id="sbLogout" class="clear">ログアウト</button></div></div>
+    <div class="sbrow"><button type="button" id="sbNow" class="save">今すぐ同期</button><button type="button" id="sbLogout" class="clear">ログアウト</button></div>
+    <div class="sbrow"><input type="password" id="sbNewPass" placeholder="新しいパスワード（8文字以上）" autocomplete="new-password"></div>
+    <div class="sbrow"><button type="button" id="sbSetPass" class="clear">パスワードを設定・変更</button></div></div>
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.7.1</div>
+  <div class="ver">v1.7.2</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1436,6 +1438,15 @@ $("sbLogin").addEventListener("click",async()=>{
   const {error}=await sb.auth.signInWithPassword({email:mail,password:pass});
   $("sbLogin").disabled=false; $("sbPass").value="";
   sbMsg(error?"ログインできませんでした。ログインIDとパスワードを確かめてください":"ログインしました");
+});
+// ログイン中に、自分のパスワードを決める・変える
+$("sbSetPass").addEventListener("click",async()=>{
+  const pw=$("sbNewPass").value;
+  if(pw.length<8){ sbMsg("パスワードは8文字以上にしてください"); return; }
+  $("sbSetPass").disabled=true; sbMsg("設定しています…");
+  const {error}=await sb.auth.updateUser({password:pw});
+  $("sbSetPass").disabled=false; $("sbNewPass").value="";
+  sbMsg(error?"設定できませんでした（"+error.message+"）":"パスワードを設定しました。次からはパスワードでもログインできます");
 });
 $("sbNow").addEventListener("click",()=>{ sbMsg("同期中…"); sbSync(); });
 $("sbLogout").addEventListener("click",async()=>{ try{ await sb.auth.signOut(); }catch(e){} sbUser=null; famI={}; famR={}; famWho={}; myInitial=""; gRebuild(); render(); sbPanel(); sbMsg("ログアウトしました（自分の予定はスマホの中に残ります）"); });
