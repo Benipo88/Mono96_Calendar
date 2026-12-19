@@ -128,7 +128,7 @@ export function plan(ev: Ev, whoTxt: string, nowMs: number): Due[] {
   const who = whoTxt && !birthday ? whoTxt + "：" : ""; // 誕生日♥には頭文字を付けない
   const name = (ev.start_time ? stripTime(ev.title) : ev.title.trim()) || ev.title.trim() || "（名前なし）";
   const add = (kind: string, occ: string, at: number, make: (l: string) => string) =>
-    out.push({ key: `${ev.id}|${kind}|${occ}`, at, title: "🔔 " + make(label(at, occ)), ev });
+    out.push({ key: `${ev.id}|${kind}|${occ}`, at, title: make(label(at, occ)), ev });
 
   // 毎年の予定は、今年と来年の分を考える
   const dates: string[] = [];
@@ -212,7 +212,7 @@ Deno.serve(async (req) => {
       if (!subs || !subs.length) return json({ error: "通知の受け取り先が登録されていません" }, 400);
       const k = await getKeys();
       const st = [];
-      for (const s of subs as Sub[]) st.push(await sendOne(s, { title: "🔔 テスト｜MONO96から通知が届きました", tag: "test" }, k));
+      for (const s of subs as Sub[]) st.push(await sendOne(s, { title: "テスト｜MONO96から通知が届きました", tag: "test" }, k));
       return json({ status: st });
     }
     if (mode === "cron") {
