@@ -353,7 +353,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.8.0</div>
+  <div class="ver">v1.8.1</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -563,9 +563,9 @@ G.map=G.map||{}; G.gev=G.gev||{}; G.del=G.del||{}; G.sel=[]; G.cals=[];
 if(G.calId) for(const k of Object.keys(G.gev)) if(!k.startsWith(G.calId+"|")) delete G.gev[k];
 const gSave=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}};
 let gItems={}, gRanges={}; // Googleで書いた予定（見るだけ）。idは "g:" ではじまる
-let famI={}, famR={}, famWho={}; // 家族の予定（見るだけ）。idは "g:f:" ではじまる
+let famI={}, famR={}, famWho={}, famSh={}; // 家族の予定（見るだけ）。idは "g:f:" ではじまる
 const isF=id=>String(id).startsWith("g:f:");
-const famEdit=id=>{ if(!isF(id)) return false; try{ const w=famWho[id]||""; return !!myInitial&&(w.includes("★")||w.includes(myInitial)); }catch(e){ return false; } };
+const famEdit=id=>{ if(!isF(id)) return false; try{ return !!myInitial; }catch(e){ return false; } }; // 家族なら、見えている家族の予定は誰でも直せる
 const roOf=id=>isG(id)&&!famEdit(id);
 function gRebuild(){ gItems={}; gRanges={};
   for(const [k,v] of Object.entries(G.gev||{})){ if(v.kind==="range") gRanges["g:"+k]={title:v.title,memo:v.memo,from:v.from,to:v.to};
@@ -692,7 +692,7 @@ function showPage(){
   showDates(); $("msg").textContent=""; snap0=formState(); autoYear=false;
   ["inPlan","inMemo","inFrom","inTo","mDay","mRange","mYear"].forEach(i=>{$(i).disabled=ro;});
   gAsk=null;
-  if(!isNew&&famEdit(pages[pi].id)){ $("msg").textContent="家族の予定です（自分の札が付いているので、直せます）"; }
+  if(!isNew&&famEdit(pages[pi].id)){ $("msg").textContent="家族の予定です（直すことも消すこともできます）"; }
   if(ro){ $("msg").textContent=isF(pages[pi].id)?"家族の予定です。見ることだけできます":"Googleにだけある予定です。修正はできませんが、削除はできます"; }
   $("pCopy").hidden=isNew||pages[pi].kind!=="item";
   if(pasteV&&isNew){ // コピーした予定を入れる（外をタップで保存、×でやめる）
@@ -1371,8 +1371,8 @@ async function sbSync(){
     const {data:all,error}=await sb.from("events").select("id,owner_id,client_id,title,memo,start_date,end_date,yearly,shared,who");
     if(error) throw error;
     const data=(all||[]).filter(r=>r.owner_id===sbUser.id);
-    const fi={}, fr={}, fw={};
-    for(const r of all||[]){ if(r.owner_id===sbUser.id) continue; const id="g:f:"+r.id; fw[id]=r.who||ini[r.owner_id]||"";
+    const fi={}, fr={}, fw={}, fs={};
+    for(const r of all||[]){ if(r.owner_id===sbUser.id) continue; const id="g:f:"+r.id; fw[id]=r.who||ini[r.owner_id]||""; if(r.shared) fs[id]=true;
       if(r.end_date) fr[id]={title:r.title||"",memo:r.memo||"",from:r.start_date,to:r.end_date};
       else fi[id]={date:r.start_date,plan:r.title||"",memo:r.memo||"",yearly:!!r.yearly}; }
     const sheetOpen=$("sheet").classList.contains("on");
@@ -1382,7 +1382,7 @@ async function sbSync(){
       for(const r of data||[]){ const id=r.client_id; if(!id) continue; if(r.shared) sh[id]=true; if(r.who) wh[id]=r.who;
         if(r.end_date) nr[id]={title:r.title||"",memo:r.memo||"",from:r.start_date,to:r.end_date};
         else ni[id]={date:r.start_date,plan:r.title||"",memo:r.memo||"",yearly:!!r.yearly}; }
-      items=ni; ranges=nr; S.shared=sh; S.who=wh; famI=fi; famR=fr; famWho=fw; gRebuild(); S.last=Date.now(); lsWrite(); sSave(); render();
+      items=ni; ranges=nr; S.shared=sh; S.who=wh; famI=fi; famR=fr; famWho=fw; famSh=fs; gRebuild(); S.last=Date.now(); lsWrite(); sSave(); render();
     }
     sbMsg("同期しました（"+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+"）"); ok=true;
   }catch(e){ sbMsg(sbErr(e)); gStatus(sbErr(e),6); }
@@ -1494,7 +1494,7 @@ async function famCommit(p){
   const plan=$("inPlan").value.trim(), memo=$("inMemo").value.trim();
   if((mode==="range")!==(p.kind==="range")){ $("msg").textContent="家族の予定は、1日と期間を切りかえられません"; return false; }
   if(!plan){ $("msg").textContent="予定を入力してください"; return false; }
-  if(!whoV.includes("★")&&!whoV.includes(myInitial)){ $("msg").textContent=`自分の札（${myInitial}）を外すと保存できません`; return false; }
+  if(!famSh[p.id]&&!whoV.includes("★")&&!whoV.includes(myInitial)){ $("msg").textContent=`自分の札（${myInitial}）を外すと保存できません`; return false; }
   let upd;
   if(p.kind==="range"){
     const from=$("inFrom").value, to=$("inTo").value;
