@@ -353,7 +353,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.8.1</div>
+  <div class="ver">v1.8.2</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -916,6 +916,8 @@ $("clear").addEventListener("click",()=>guarded(async()=>{
   const p=pages[pi];
   if(isF(p.id)){
     if(!famEdit(p.id)){ $("msg").textContent="家族の予定は削除できません"; return; }
+    if(gAsk!==p.id){ gAsk=p.id; $("msg").textContent="家族の予定です。もう一度押すと削除します（元に戻せません）"; return; }
+    gAsk=null;
     try{ await famDel(p.id); buildPages(); pi=0; showPage(); showList(); $("msg").textContent="削除しました"; }
     catch(err){ $("msg").textContent=err.fmsg||"削除できませんでした。もう一度お試しください"; }
     return; }
@@ -934,8 +936,8 @@ $("clear").addEventListener("click",()=>guarded(async()=>{
 
 // 一覧の🗑：えらんだ予定を、たしかめてから削除
 $("lDel").addEventListener("click",()=>{ if(!sel.size) return; mvCancel();
-  const ng=[...sel].filter(i=>pages[i]&&isG(pages[i].id)).length;
-  $("askTxt").textContent=`${sel.size}件の予定を削除しますか？`+(ng?"\n（Googleからも削除します）":""); $("askDel").hidden=false; $("askNo").focus(); });
+  const ng=[...sel].filter(i=>pages[i]&&isG(pages[i].id)&&!isF(pages[i].id)).length, nfm=[...sel].filter(i=>pages[i]&&isF(pages[i].id)).length;
+  $("askTxt").textContent=`${sel.size}件の予定を削除しますか？`+(ng?"\n（Googleからも削除します）":"")+(nfm?`\n（家族の予定${nfm}件が入っています。元に戻せません）`:""); $("askDel").hidden=false; $("askNo").focus(); });
 $("askNo").addEventListener("click",()=>{ $("askDel").hidden=true; });
 $("askYes").addEventListener("click",()=>guarded(async()=>{
   const all=[...sel].map(i=>pages[i]).filter(p=>p), list=all.filter(p=>!isF(p.id)||famEdit(p.id)), nf=all.length-list.length; let n=0;
