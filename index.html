@@ -318,6 +318,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
 input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--well);border:1px solid var(--wellbd);box-shadow:inset 2px 2px 5px var(--sh2),inset -2px -2px 4px var(--hi);border-radius:6px;padding:10px 12px;box-sizing:border-box}
 .sbrow{display:flex;gap:8px;margin-top:8px;max-width:420px}
 .sbrow .save,.sbrow .clear{padding:10px 12px}
+.sbrow .clear:disabled{opacity:.4;cursor:default}
 .sbwho{font-size:14px;margin-top:8px;word-break:break-all}
 .shsw{margin-top:10px}
 .mlist{margin-top:10px;border-top:1px solid var(--line)}
@@ -370,9 +371,13 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
     <div class="sbrow"><input type="password" id="sbNewPass" placeholder="新しいパスワード（8文字以上）" autocomplete="new-password"></div>
     <div class="sbrow"><button type="button" id="sbSetPass" class="clear">パスワードを設定・変更</button></div></div>
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
+  <div class="sttl">通知</div>
+  <label class="gcal gsync"><span>このスマホに通知する</span><input type="checkbox" role="switch" id="nOn"></label>
+  <div class="sbrow"><button type="button" id="nTest" class="clear" disabled>テスト通知を送る</button></div>
+  <div class="msg" id="nMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.9.7</div>
+  <div class="ver">v1.10.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1493,6 +1498,67 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
   sc.onerror=()=>sbMsg("Supabaseの部品を読みこめませんでした。電波を確かめてください");
   document.head.appendChild(sc);
 })();
+
+// ===== 通知（MONO96が自分で知らせる。送るのはSupabaseの通知の係） =====
+const PUSH_FN=SB_URL+"/functions/v1/mono96-push";
+const nOK=("serviceWorker" in navigator)&&("PushManager" in window)&&("Notification" in window);
+let swReg=null;
+const nMsg=t=>{ $("nMsg").textContent=t||""; };
+const u8ToB64u=b=>{ let t=""; for(const c of new Uint8Array(b)) t+=String.fromCharCode(c); return btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
+const b64uToU8=t=>{ t=t.replace(/-/g,"+").replace(/_/g,"/"); while(t.length%4) t+="="; return Uint8Array.from(atob(t),c=>c.charCodeAt(0)); };
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(r=>{ swReg=r; nPanel(); }).catch(()=>{});
+async function nCurrent(){ if(!swReg) return null; try{ return await swReg.pushManager.getSubscription(); }catch(e){ return null; } }
+async function nPanel(){
+  if(!nOK){ $("nOn").disabled=true; $("nTest").disabled=true; nMsg("このブラウザは通知に対応していません\n（iPhoneは「ホーム画面に追加」してから開いてください）"); return; }
+  const s=await nCurrent(); const on=!!s&&Notification.permission==="granted";
+  $("nOn").checked=on; $("nTest").disabled=!on;
+}
+// 通知の係を呼ぶ
+async function nCall(body){
+  let tok=SB_KEY; try{ const {data}=await sb.auth.getSession(); if(data&&data.session) tok=data.session.access_token; }catch(e){}
+  const r=await fetch(PUSH_FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+tok},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error||("通知の係に接続できませんでした（"+r.status+"）"));
+  return j;
+}
+$("nOn").addEventListener("change",async e=>{
+  const on=e.target.checked; $("nOn").disabled=true; $("nTest").disabled=true;
+  try{
+    if(on){
+      if(!sb||!sbUser) throw new Error("先に「家族とつなぐ」でログインしてください");
+      if(!navigator.onLine) throw new Error("電波があるときに、もう一度オンにしてください");
+      if(!swReg) swReg=await navigator.serviceWorker.register("sw.js");
+      await navigator.serviceWorker.ready;
+      const p=await Notification.requestPermission();
+      if(p!=="granted") throw new Error("通知が許可されていません。\nスマホの設定で、このアプリの通知を許可してください");
+      nMsg("登録しています…");
+      const {key}=await nCall({mode:"key"});
+      let s=await nCurrent();
+      if(s){ const ak=s.options&&s.options.applicationServerKey; if(ak&&u8ToB64u(ak)!==key){ await s.unsubscribe(); s=null; } } // 鍵がちがう古い登録は作り直す
+      if(!s) s=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToU8(key)});
+      const j=s.toJSON();
+      const {error}=await sb.from("push_subs").upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:"endpoint"});
+      if(error) throw error;
+      nMsg("このスマホに通知が届くようになりました");
+    } else {
+      const s=await nCurrent();
+      if(s){ if(sb&&sbUser) await sb.from("push_subs").delete().eq("endpoint",s.endpoint); await s.unsubscribe(); }
+      nMsg("このスマホへの通知を止めました");
+    }
+  }catch(err){ nMsg((err&&err.message)||String(err)); }
+  $("nOn").disabled=false; await nPanel();
+});
+$("nTest").addEventListener("click",async()=>{
+  $("nTest").disabled=true; nMsg("送っています…");
+  try{
+    if(!sbUser) throw new Error("先に「家族とつなぐ」でログインしてください");
+    const j=await nCall({mode:"test"});
+    const ng=(j.status||[]).filter(x=>x<200||x>=300).length;
+    nMsg(ng?"送れなかったスマホがありました（"+j.status.join("・")+"）":"テスト通知を送りました。数秒で届きます");
+  }catch(err){ nMsg((err&&err.message)||String(err)); }
+  await nPanel();
+});
+$("openSet").addEventListener("click",()=>{ nPanel(); });
 
 // ===== 誰の予定か（P・R・S・K・M、★はみんなの予定） =====
 const WHO="PRSKM";
