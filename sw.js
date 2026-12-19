@@ -1,4 +1,5 @@
 // MONO96 カレンダー：通知を受け取って表示する係（サービスワーカー）
+// 右側の大きい画像は出さない（左のアプリのマークだけにする）
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", (e) => {
@@ -6,7 +7,6 @@ self.addEventListener("push", (e) => {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: e.data ? e.data.text() : "" }; }
   e.waitUntil(self.registration.showNotification(d.title || "MONO96", {
     body: d.body || "",
-    icon: "icon-192.png",
     badge: "badge-96.png", // スマホの上の帯に出る小さいマーク
     tag: d.tag || undefined,
     data: { url: "./" },
