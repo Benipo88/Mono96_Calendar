@@ -353,7 +353,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.8.2</div>
+  <div class="ver">v1.8.3</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -692,7 +692,6 @@ function showPage(){
   showDates(); $("msg").textContent=""; snap0=formState(); autoYear=false;
   ["inPlan","inMemo","inFrom","inTo","mDay","mRange","mYear"].forEach(i=>{$(i).disabled=ro;});
   gAsk=null;
-  if(!isNew&&famEdit(pages[pi].id)){ $("msg").textContent="家族の予定です（直すことも消すこともできます）"; }
   if(ro){ $("msg").textContent=isF(pages[pi].id)?"家族の予定です。見ることだけできます":"Googleにだけある予定です。修正はできませんが、削除はできます"; }
   $("pCopy").hidden=isNew||pages[pi].kind!=="item";
   if(pasteV&&isNew){ // コピーした予定を入れる（外をタップで保存、×でやめる）
