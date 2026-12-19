@@ -340,7 +340,7 @@ input[type=email]{width:100%;font:inherit;font-size:16px;color:var(--ink);backgr
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.5.0</div>
+  <div class="ver">v1.5.1</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1394,7 +1394,7 @@ $("sbSend").addEventListener("click",async()=>{
   if(!sb){ sbMsg("準備中です。少し待ってから、もう一度押してください"); return; }
   $("sbSend").disabled=true; sbMsg("送っています…");
   // 名簿の人だけ：Supabaseに登録されていないメールでは、新しいユーザーを作らない
-  const {error}=await sb.auth.signInWithOtp({email:mail,options:{shouldCreateUser:false}});
+  const {error}=await sb.auth.signInWithOtp({email:mail,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname.replace(/index\.html$/,"")}});
   $("sbSend").disabled=false;
   sbMsg(error?"送れませんでした（"+error.message+"）":"メールを送りました。\n届いたリンクを押すと、MONO96が開いてログインします");
 });
