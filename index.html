@@ -353,7 +353,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.7.3</div>
+  <div class="ver">v1.8.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -565,6 +565,8 @@ const gSave=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}};
 let gItems={}, gRanges={}; // Googleで書いた予定（見るだけ）。idは "g:" ではじまる
 let famI={}, famR={}, famWho={}; // 家族の予定（見るだけ）。idは "g:f:" ではじまる
 const isF=id=>String(id).startsWith("g:f:");
+const famEdit=id=>{ if(!isF(id)) return false; try{ const w=famWho[id]||""; return !!myInitial&&(w.includes("★")||w.includes(myInitial)); }catch(e){ return false; } };
+const roOf=id=>isG(id)&&!famEdit(id);
 function gRebuild(){ gItems={}; gRanges={};
   for(const [k,v] of Object.entries(G.gev||{})){ if(v.kind==="range") gRanges["g:"+k]={title:v.title,memo:v.memo,from:v.from,to:v.to};
     else gItems["g:"+k]={date:v.date,plan:v.title,memo:v.memo}; }
@@ -683,13 +685,14 @@ function showPage(){
     if(p.kind==="item"){ const v=IT(p.id); setMode(v.yearly?"year":"day"); $("inPlan").value=v.plan||""; $("inMemo").value=v.memo||""; }
     else { const r=RG(p.id); setMode("range"); $("inFrom").value=r.from; $("inTo").value=r.to; $("inPlan").value=r.title||""; $("inMemo").value=r.memo||""; }
   }
-  const ro=!isNew&&isG(pages[pi].id);
-  $("shareRow").hidden=!(S.migrated&&sbUser)||ro; $("inShare").checked=!isNew&&!!S.shared[pages[pi].id]; $("inShare").disabled=ro; // 新しい予定は「自分だけ」から
+  const ro=!isNew&&roOf(pages[pi].id);
+  $("shareRow").hidden=!(S.migrated&&sbUser)||ro||(!isNew&&isF(pages[pi].id)); $("inShare").checked=!isNew&&!!S.shared[pages[pi].id]; $("inShare").disabled=ro; // 新しい予定は「自分だけ」から
   whoV=isNew?(myInitial||""):(S.who[pages[pi].id]||famWho[pages[pi].id]||""); whoPaint(); $("whoBox").querySelectorAll("button").forEach(b=>b.disabled=ro);
   if(cur){ $("inDay").value=cur; shHead(cur); } dayRo=ro; dayPickOn();
   showDates(); $("msg").textContent=""; snap0=formState(); autoYear=false;
   ["inPlan","inMemo","inFrom","inTo","mDay","mRange","mYear"].forEach(i=>{$(i).disabled=ro;});
   gAsk=null;
+  if(!isNew&&famEdit(pages[pi].id)){ $("msg").textContent="家族の予定です（自分の札が付いているので、直せます）"; }
   if(ro){ $("msg").textContent=isF(pages[pi].id)?"家族の予定です。見ることだけできます":"Googleにだけある予定です。修正はできませんが、削除はできます"; }
   $("pCopy").hidden=isNew||pages[pi].kind!=="item";
   if(pasteV&&isNew){ // コピーした予定を入れる（外をタップで保存、×でやめる）
@@ -763,8 +766,9 @@ function showDates(){ const f=v=>v?`${Number(v.slice(5,7))}/${Number(v.slice(8,1
 })();
 // いまのページを保存する。保存できないときは false
 async function commit(){
-  if(pi<pages.length&&isG(pages[pi].id)) return true;
+  if(pi<pages.length&&roOf(pages[pi].id)) return true;
   if(formState()===snap0) return true;
+  if(pi<pages.length&&famEdit(pages[pi].id)) return await famCommit(pages[pi]);
   const plan=$("inPlan").value.trim(), memo=$("inMemo").value.trim();
   const isNew=pi>=pages.length, p=isNew?null:pages[pi];
   try{
@@ -910,7 +914,11 @@ function jumpMoved(){ if(!movedTo) return false; const s2=movedTo; movedTo=null;
 $("clear").addEventListener("click",()=>guarded(async()=>{
   if(pi>=pages.length){ buildPages(); showList(); return; } // 新規：書いた字をすてて一覧へ
   const p=pages[pi];
-  if(isF(p.id)){ $("msg").textContent="家族の予定は削除できません"; return; }
+  if(isF(p.id)){
+    if(!famEdit(p.id)){ $("msg").textContent="家族の予定は削除できません"; return; }
+    try{ await famDel(p.id); buildPages(); pi=0; showPage(); showList(); $("msg").textContent="削除しました"; }
+    catch(err){ $("msg").textContent=err.fmsg||"削除できませんでした。もう一度お試しください"; }
+    return; }
   if(isG(p.id)){ // Googleにだけある予定：2回押したら、Googleから削除
     if(gAsk!==p.id){ gAsk=p.id; $("msg").textContent="もう一度押すと、Googleからも削除します"; return; }
     gAsk=null;
@@ -930,10 +938,11 @@ $("lDel").addEventListener("click",()=>{ if(!sel.size) return; mvCancel();
   $("askTxt").textContent=`${sel.size}件の予定を削除しますか？`+(ng?"\n（Googleからも削除します）":""); $("askDel").hidden=false; $("askNo").focus(); });
 $("askNo").addEventListener("click",()=>{ $("askDel").hidden=true; });
 $("askYes").addEventListener("click",()=>guarded(async()=>{
-  const all=[...sel].map(i=>pages[i]).filter(p=>p), list=all.filter(p=>!isF(p.id)), nf=all.length-list.length; let n=0;
+  const all=[...sel].map(i=>pages[i]).filter(p=>p), list=all.filter(p=>!isF(p.id)||famEdit(p.id)), nf=all.length-list.length; let n=0;
   try{
     for(const p of list){
-      if(isG(p.id)){ await gDelG(p.id); }
+      if(isF(p.id)){ await famDel(p.id); }
+      else if(isG(p.id)){ await gDelG(p.id); }
       else if(p.kind==="range"){ await store.removeRange(p.id); delete ranges[p.id]; }
       else { await store.removeItem(p.id); delete items[p.id]; }
       n++; }
@@ -1471,6 +1480,39 @@ $("whoBox").addEventListener("click",e=>{ const b=e.target.closest("button[data-
   else { const t=whoV.replace("★",""); whoV=whoCanon(t.includes(w)?t.replace(w,""):t+w); }
   whoPaint(); });
 render(); // 頭文字を表示する
+
+// ===== 家族の予定で、自分の札（または★）が付いたものを直す・消す（電波があるときだけ） =====
+const famErr=t=>{ const e=new Error(t); e.fmsg=t; return e; };
+async function famDel(id){
+  if(!sb||!sbUser||!navigator.onLine) throw famErr("家族の予定は、電波があるときに削除できます");
+  const {data,error}=await sb.from("events").delete().eq("id",id.slice(4)).select("id");
+  if(error||!data||!data.length) throw famErr("削除できませんでした（"+((error&&error.message)||"消す権限がありません")+"）");
+  delete famI[id]; delete famR[id]; delete famWho[id]; gRebuild(); render();
+}
+async function famCommit(p){
+  if(!sb||!sbUser||!navigator.onLine){ $("msg").textContent="家族の予定は、電波があるときに直せます"; return false; }
+  const plan=$("inPlan").value.trim(), memo=$("inMemo").value.trim();
+  if((mode==="range")!==(p.kind==="range")){ $("msg").textContent="家族の予定は、1日と期間を切りかえられません"; return false; }
+  if(!plan){ $("msg").textContent="予定を入力してください"; return false; }
+  if(!whoV.includes("★")&&!whoV.includes(myInitial)){ $("msg").textContent=`自分の札（${myInitial}）を外すと保存できません`; return false; }
+  let upd;
+  if(p.kind==="range"){
+    const from=$("inFrom").value, to=$("inTo").value;
+    if(!from||!to||from>to){ $("msg").textContent="開始日と終了日を確かめてください"; return false; }
+    upd={title:plan,memo,start_date:from,end_date:to,start_time:null,who:whoV||null};
+  } else {
+    const old=famI[p.id]||{}, yearly=mode==="year";
+    const date=yearly?(old.yearly?old.date:cur):($("inDay").value||cur);
+    upd={title:plan,memo,start_date:date,end_date:null,start_time:sbTime(plan),yearly,who:whoV||null};
+    if(date!==cur) movedTo=date;
+  }
+  const {data,error}=await sb.from("events").update(upd).eq("id",p.id.slice(4)).select("id");
+  if(error||!data||!data.length){ $("msg").textContent="保存できませんでした（"+((error&&error.message)||"直す権限がありません")+"）"; return false; }
+  famWho[p.id]=whoV;
+  if(p.kind==="range") famR[p.id]={title:plan,memo,from:upd.start_date,to:upd.end_date};
+  else famI[p.id]={date:upd.start_date,plan,memo,yearly:!!upd.yearly};
+  gRebuild(); render(); return true;
+}
 
 // アカウントに保存（ほかの日に開いても残る）
 (async()=>{
