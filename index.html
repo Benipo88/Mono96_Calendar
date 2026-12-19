@@ -352,7 +352,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="setrow"><button type="button" class="ib" id="doExport" aria-label="エクスポート"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><label class="ib" for="impFile" aria-label="インポート"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><input type="file" id="impFile" accept=".json,application/json,text/plain,application/octet-stream" class="fpick"></label></div>
   <div class="sttl">勤務の取込</div>
   <div class="shrow"><span>開始日</span><label class="sh-dpick shpick"><span id="shFromTxt"></span><input type="date" id="shFrom" aria-label="開始日をえらぶ"></label></div>
-  <div class="shrow"><input type="text" id="shTxt" placeholder="遅遅早休早早" aria-label="Pさんの勤務（遅・早・休）" autocomplete="off"><button type="button" id="shGo" class="ib" aria-label="取込"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></button></div>
+  <div class="shrow"><input type="text" id="shTxt" placeholder="遅遅早休早早" aria-label="Pさんの勤務（遅・早・休）" autocomplete="off"><button type="button" id="shGo" class="ib" aria-label="取込"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg></button><button type="button" id="shDel" class="ib" aria-label="取込んだ勤務を削除"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>
   <div class="msg" id="shMsg" style="white-space:pre-line"></div>
   <div class="sttl">テーマ</div>
   <div class="setrow"><div class="themes" role="group" aria-label="テーマ">
@@ -372,7 +372,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.9.4</div>
+  <div class="ver">v1.9.5</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1572,6 +1572,32 @@ $("shGo").addEventListener("click",async()=>{
     msg(`${shW}さんの勤務を${days.length}日分入れました（${+from.slice(5,7)}/${+from.slice(8,10)}〜${+last.slice(5,7)}/${+last.slice(8,10)}）`);
   }catch(e){ msg("取込できませんでした。もう一度お試しください"); }
   finally{ $("shGo").disabled=false; }
+});
+
+// 間違えて取込んだ勤務を消す：開始日から、入力欄の文字数分の日のPさんの勤務を消す（2回押しで確認）
+let shAsk="";
+$("shTxt").addEventListener("input",()=>{ shAsk=""; });
+$("shFrom").addEventListener("change",()=>{ shAsk=""; });
+$("shDel").addEventListener("click",async()=>{
+  const msg=t=>{ $("shMsg").textContent=t; };
+  const n=$("shTxt").value.replace(/\s/g,"").length, from=$("shFrom").value;
+  if(!from){ msg("開始日を選んでください"); return; }
+  if(!n){ msg("消す日数の分だけ、勤務を入力してください\n（例：遅遅早休早早 なら6日分）"); return; }
+  const d0=new Date(from+"T00:00:00"), last=new Date(d0); last.setDate(last.getDate()+n-1);
+  const a=from, z=dstr(last), md2=v=>`${+v.slice(5,7)}/${+v.slice(8,10)}`;
+  const hit=Object.entries(items).concat(Object.entries(gItems)).filter(([id,v])=>isShift(v)&&v.date>=a&&v.date<=z&&((S.who[id]||famWho[id]||"")===shW));
+  if(!hit.length){ msg(`${md2(a)}〜${md2(z)} に${shW}さんの勤務はありません`); shAsk=""; return; }
+  const key=`${a}|${z}`;
+  if(shAsk!==key){ shAsk=key; msg(`${md2(a)}〜${md2(z)} の${shW}さんの勤務${hit.length}件を削除します。\nもう一度押すと削除します（元に戻せません）`); return; }
+  shAsk=""; $("shDel").disabled=true; let k=0;
+  try{
+    for(const [id] of hit){
+      if(isF(id)) await famDel(id);
+      else { await store.removeItem(id); delete items[id]; }
+      k++; }
+    render(); msg(`${shW}さんの勤務を${k}件削除しました（${md2(a)}〜${md2(z)}）`);
+  }catch(e){ render(); msg((e&&e.fmsg)||`途中で削除できませんでした（${k}件は削除済み）`); }
+  finally{ $("shDel").disabled=false; }
 });
 
 // アカウントに保存（ほかの日に開いても残る）
