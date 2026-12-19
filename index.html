@@ -347,11 +347,11 @@ input[type=email]{width:100%;font:inherit;font-size:16px;color:var(--ink);backgr
   <div id="sbIn" hidden><div class="sbwho" id="sbWho"></div>
     <div class="sbrow"><button type="button" id="sbNow" class="save">今すぐ同期</button><button type="button" id="sbLogout" class="clear">ログアウト</button></div></div>
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
-  <div class="sbrow"><button type="button" id="whoFromTitle" class="clear">タイトルの頭文字から「誰の予定」を設定</button></div>
+  <div class="sbrow"><button type="button" id="whoFromTitle" class="clear">タイトルの頭文字を「誰の予定」に移す</button></div>
   <div class="msg" id="whoMsg"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.6.0</div>
+  <div class="ver">v1.6.1</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1445,14 +1445,15 @@ $("whoBox").addEventListener("click",e=>{ const b=e.target.closest("button[data-
   else { const t=whoV.replace("★",""); whoV=whoCanon(t.includes(w)?t.replace(w,""):t+w); }
   whoPaint(); });
 render(); // 頭文字を表示する
-// 一時的なボタン：今のタイトルの頭文字（「P 歯医者」など）から設定する。タイトルはそのまま
+// 一時的なボタン：今のタイトルの頭文字（「P 歯医者」など）を「誰の予定」に移し、タイトルからは消す
 $("whoFromTitle").addEventListener("click",()=>{
   let n=0; const re=/^([PRSKM★]+)\s+/;
-  const one=(id,t)=>{ const m=String(t||"").normalize("NFKC").toUpperCase().match(re); if(!m) return; const w=whoCanon(m[1]); if(!w||S.who[id]===w) return; S.who[id]=w; S.dirty[id]=1; n++; };
-  for(const [id,v] of Object.entries(items)) one(id,v.plan);
-  for(const [id,r] of Object.entries(ranges)) one(id,r.title);
-  sSave(); render(); sbQueue();
-  $("whoMsg").textContent=n?`${n}件の予定に設定しました`:"新しく設定する予定はありませんでした";
+  const one=(id,t)=>{ t=String(t||""); const m=t.normalize("NFKC").toUpperCase().match(re); if(!m) return null; const w=whoCanon(m[1]); if(!w) return null;
+    S.who[id]=w; S.dirty[id]=1; n++; return t.slice(m[0].length); }; // 全角の文字・スペースも1文字ずつなので、同じ長さで切れる
+  for(const [id,v] of Object.entries(items)){ const t=one(id,v.plan); if(t!==null) v.plan=t; }
+  for(const [id,r] of Object.entries(ranges)){ const t=one(id,r.title); if(t!==null) r.title=t; }
+  lsWrite(); sSave(); render(); sbQueue();
+  $("whoMsg").textContent=n?`${n}件の予定の頭文字を移しました`:"頭文字の付いた予定はありませんでした";
 });
 
 // アカウントに保存（ほかの日に開いても残る）
