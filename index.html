@@ -300,7 +300,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
 .seg.wseg{gap:6px}
 .seg.wseg button{width:28px;height:28px;min-width:0;padding:0;border-radius:50%;font-family:var(--display);font-stretch:75%;font-weight:800;font-size:11px;line-height:1;display:grid;place-items:center}
 /* 家族とつなぐ（Supabase） */
-input[type=email]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--well);border:1px solid var(--wellbd);box-shadow:inset 2px 2px 5px var(--sh2),inset -2px -2px 4px var(--hi);border-radius:6px;padding:10px 12px;box-sizing:border-box}
+input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--well);border:1px solid var(--wellbd);box-shadow:inset 2px 2px 5px var(--sh2),inset -2px -2px 4px var(--hi);border-radius:6px;padding:10px 12px;box-sizing:border-box}
 .sbrow{display:flex;gap:8px;margin-top:8px;max-width:420px}
 .sbrow .save,.sbrow .clear{padding:10px 12px}
 .sbwho{font-size:14px;margin-top:8px;word-break:break-all}
@@ -343,14 +343,15 @@ input[type=email]{width:100%;font:inherit;font-size:16px;color:var(--ink);backgr
     <button type="button" class="ib sm2" id="phDel" aria-label="写真をけす" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div></div>
   <div class="sttl">家族とつなぐ</div>
-  <div id="sbOut"><div class="sbrow"><input type="email" id="sbMail" placeholder="ログインのメールアドレス" autocomplete="email" inputmode="email"></div>
-    <div class="sbrow"><button type="button" id="sbSend" class="save">ログインのメールを送る</button></div></div>
+  <div id="sbOut"><div class="sbrow"><input type="email" id="sbMail" placeholder="メールアドレス" autocomplete="username" inputmode="email"></div>
+    <div class="sbrow"><input type="password" id="sbPass" placeholder="パスワード" autocomplete="current-password"></div>
+    <div class="sbrow"><button type="button" id="sbLogin" class="save">ログイン</button><button type="button" id="sbSend" class="clear">メールで入る</button></div></div>
   <div id="sbIn" hidden><div class="sbwho" id="sbWho"></div>
     <div class="sbrow"><button type="button" id="sbNow" class="save">今すぐ同期</button><button type="button" id="sbLogout" class="clear">ログアウト</button></div></div>
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.6.2</div>
+  <div class="ver">v1.7.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -560,9 +561,12 @@ G.map=G.map||{}; G.gev=G.gev||{}; G.del=G.del||{}; G.sel=[]; G.cals=[];
 if(G.calId) for(const k of Object.keys(G.gev)) if(!k.startsWith(G.calId+"|")) delete G.gev[k];
 const gSave=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}};
 let gItems={}, gRanges={}; // Googleで書いた予定（見るだけ）。idは "g:" ではじまる
+let famI={}, famR={}, famWho={}; // 家族の予定（見るだけ）。idは "g:f:" ではじまる
+const isF=id=>String(id).startsWith("g:f:");
 function gRebuild(){ gItems={}; gRanges={};
   for(const [k,v] of Object.entries(G.gev||{})){ if(v.kind==="range") gRanges["g:"+k]={title:v.title,memo:v.memo,from:v.from,to:v.to};
-    else gItems["g:"+k]={date:v.date,plan:v.title,memo:v.memo}; } }
+    else gItems["g:"+k]={date:v.date,plan:v.title,memo:v.memo}; }
+  Object.assign(gItems,famI); Object.assign(gRanges,famR); }
 gRebuild();
 const isG=id=>String(id).startsWith("g:");
 const IT=id=>items[id]||gItems[id], RG=id=>ranges[id]||gRanges[id];
@@ -679,12 +683,12 @@ function showPage(){
   }
   const ro=!isNew&&isG(pages[pi].id);
   $("shareRow").hidden=!(S.migrated&&sbUser)||ro; $("inShare").checked=!isNew&&!!S.shared[pages[pi].id]; $("inShare").disabled=ro; // 新しい予定は「自分だけ」から
-  whoV=isNew?"":(S.who[pages[pi].id]||""); whoPaint(); $("whoBox").querySelectorAll("button").forEach(b=>b.disabled=ro);
+  whoV=isNew?(myInitial||""):(S.who[pages[pi].id]||famWho[pages[pi].id]||""); whoPaint(); $("whoBox").querySelectorAll("button").forEach(b=>b.disabled=ro);
   if(cur){ $("inDay").value=cur; shHead(cur); } dayRo=ro; dayPickOn();
   showDates(); $("msg").textContent=""; snap0=formState(); autoYear=false;
   ["inPlan","inMemo","inFrom","inTo","mDay","mRange","mYear"].forEach(i=>{$(i).disabled=ro;});
   gAsk=null;
-  if(ro){ $("msg").textContent="Googleにだけある予定です。修正はできませんが、削除はできます"; }
+  if(ro){ $("msg").textContent=isF(pages[pi].id)?"家族の予定です。見ることだけできます":"Googleにだけある予定です。修正はできませんが、削除はできます"; }
   $("pCopy").hidden=isNew||pages[pi].kind!=="item";
   if(pasteV&&isNew){ // コピーした予定を入れる（外をタップで保存、×でやめる）
     setMode(pasteV.yearly?"year":"day"); $("inPlan").value=pasteV.plan||""; $("inMemo").value=pasteV.memo||"";
@@ -904,6 +908,7 @@ function jumpMoved(){ if(!movedTo) return false; const s2=movedTo; movedTo=null;
 $("clear").addEventListener("click",()=>guarded(async()=>{
   if(pi>=pages.length){ buildPages(); showList(); return; } // 新規：書いた字をすてて一覧へ
   const p=pages[pi];
+  if(isF(p.id)){ $("msg").textContent="家族の予定は削除できません"; return; }
   if(isG(p.id)){ // Googleにだけある予定：2回押したら、Googleから削除
     if(gAsk!==p.id){ gAsk=p.id; $("msg").textContent="もう一度押すと、Googleからも削除します"; return; }
     gAsk=null;
@@ -923,14 +928,14 @@ $("lDel").addEventListener("click",()=>{ if(!sel.size) return; mvCancel();
   $("askTxt").textContent=`${sel.size}件の予定を削除しますか？`+(ng?"\n（Googleからも削除します）":""); $("askDel").hidden=false; $("askNo").focus(); });
 $("askNo").addEventListener("click",()=>{ $("askDel").hidden=true; });
 $("askYes").addEventListener("click",()=>guarded(async()=>{
-  const list=[...sel].map(i=>pages[i]).filter(p=>p); let n=0;
+  const all=[...sel].map(i=>pages[i]).filter(p=>p), list=all.filter(p=>!isF(p.id)), nf=all.length-list.length; let n=0;
   try{
     for(const p of list){
       if(isG(p.id)){ await gDelG(p.id); }
       else if(p.kind==="range"){ await store.removeRange(p.id); delete ranges[p.id]; }
       else { await store.removeItem(p.id); delete items[p.id]; }
       n++; }
-    render(); buildPages(); showList(); $("msg").textContent=`${n}件削除しました`;
+    render(); buildPages(); showList(); $("msg").textContent=`${n}件削除しました`+(nf?`（家族の予定${nf}件は削除できません）`:"");
   }catch(err){ render(); buildPages(); showList(); $("msg").textContent=(err&&err.gmsg)||"削除できませんでした。もう一度お試しください"; }
 }));
 
@@ -1304,7 +1309,7 @@ let whoV="";
 let S=(()=>{try{return JSON.parse(localStorage.getItem(SK)||"{}")||{}}catch(e){return {}}})();
 S.who=S.who||{}; S.shared=S.shared||{}; S.dirty=S.dirty||{}; S.del=S.del||{};
 const sSave=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
-let sb=null, sbUser=null, sbBusy=false, sbAgain=false, sbTimer=null;
+let myInitial=""; let sb=null, sbUser=null, sbBusy=false, sbAgain=false, sbTimer=null;
 function shSet(id){ if($("inShare").checked) S.shared[id]=true; else delete S.shared[id]; sSave(); }
 function sbMsg(t){ $("sbMsg").textContent=t||""; }
 // 予定名の中の時刻を読む（10:30／10時／10時半／午後3時）
@@ -1347,8 +1352,18 @@ async function sbSync(){
     }
     for(const k of ids) delete S.dirty[k]; sSave();
     // 3) 自分の予定を読みこむ（ほかのスマホで書いた予定も入る）
-    const {data,error}=await sb.from("events").select("client_id,title,memo,start_date,end_date,yearly,shared,who").eq("owner_id",sbUser.id);
+    // 家族の名簿（誰が何の頭文字か）
+    const fm=await sb.from("family_members").select("user_id,initial");
+    if(fm.error) throw fm.error;
+    const ini={}; for(const r of fm.data||[]) ini[r.user_id]=r.initial; myInitial=ini[sbUser.id]||"";
+    // 見られる予定を全部読む（自分の予定＋家族の「見せる」予定。行ごとの鍵で守られている）
+    const {data:all,error}=await sb.from("events").select("id,owner_id,client_id,title,memo,start_date,end_date,yearly,shared,who");
     if(error) throw error;
+    const data=(all||[]).filter(r=>r.owner_id===sbUser.id);
+    const fi={}, fr={}, fw={};
+    for(const r of all||[]){ if(r.owner_id===sbUser.id) continue; const id="g:f:"+r.id; fw[id]=r.who||ini[r.owner_id]||"";
+      if(r.end_date) fr[id]={title:r.title||"",memo:r.memo||"",from:r.start_date,to:r.end_date};
+      else fi[id]={date:r.start_date,plan:r.title||"",memo:r.memo||"",yearly:!!r.yearly}; }
     const sheetOpen=$("sheet").classList.contains("on");
     if(Object.keys(S.dirty).length||Object.keys(S.del).length||sheetOpen||busy){ sbAgain=true; } // 書いている間は入れかえない
     else {
@@ -1356,7 +1371,7 @@ async function sbSync(){
       for(const r of data||[]){ const id=r.client_id; if(!id) continue; if(r.shared) sh[id]=true; if(r.who) wh[id]=r.who;
         if(r.end_date) nr[id]={title:r.title||"",memo:r.memo||"",from:r.start_date,to:r.end_date};
         else ni[id]={date:r.start_date,plan:r.title||"",memo:r.memo||"",yearly:!!r.yearly}; }
-      items=ni; ranges=nr; S.shared=sh; S.who=wh; S.last=Date.now(); lsWrite(); sSave(); render();
+      items=ni; ranges=nr; S.shared=sh; S.who=wh; famI=fi; famR=fr; famWho=fw; gRebuild(); S.last=Date.now(); lsWrite(); sSave(); render();
     }
     sbMsg("同期しました（"+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+"）"); ok=true;
   }catch(e){ sbMsg(sbErr(e)); gStatus(sbErr(e),6); }
@@ -1411,8 +1426,17 @@ $("sbSend").addEventListener("click",async()=>{
   $("sbSend").disabled=false;
   sbMsg(error?"送れませんでした（"+error.message+"）":"メールを送りました。\n届いたリンクを押すと、MONO96が開いてログインします");
 });
+$("sbLogin").addEventListener("click",async()=>{
+  const mail=$("sbMail").value.trim(), pass=$("sbPass").value;
+  if(!mail||!pass){ sbMsg("メールアドレスとパスワードを入力してください"); return; }
+  if(!sb){ sbMsg("準備中です。少し待ってから、もう一度押してください"); return; }
+  $("sbLogin").disabled=true; sbMsg("ログインしています…");
+  const {error}=await sb.auth.signInWithPassword({email:mail,password:pass});
+  $("sbLogin").disabled=false; $("sbPass").value="";
+  sbMsg(error?"ログインできませんでした。メールアドレスとパスワードを確かめてください":"ログインしました");
+});
 $("sbNow").addEventListener("click",()=>{ sbMsg("同期中…"); sbSync(); });
-$("sbLogout").addEventListener("click",async()=>{ try{ await sb.auth.signOut(); }catch(e){} sbUser=null; sbPanel(); sbMsg("ログアウトしました（スマホの中の予定は残ります）"); });
+$("sbLogout").addEventListener("click",async()=>{ try{ await sb.auth.signOut(); }catch(e){} sbUser=null; famI={}; famR={}; famWho={}; myInitial=""; gRebuild(); render(); sbPanel(); sbMsg("ログアウトしました（自分の予定はスマホの中に残ります）"); });
 $("openSet").addEventListener("click",sbPanel);
 window.addEventListener("online",()=>sbSync());
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") sbSync(); });
@@ -1435,7 +1459,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 const WHO="PRSKM";
 const whoCanon=t=>{ t=String(t||""); if(t.includes("★")) return "★"; return [...WHO].filter(c=>t.includes(c)).join(""); };
 function whoOf(ids){ try{ return whoOf2(ids); }catch(e){ return ""; } } // 読みこみ前は空
-function whoOf2(ids){ let t="", star=false; for(const id of ids){ const w=S.who[id]||""; if(w.includes("★")) star=true; else t+=w; }
+function whoOf2(ids){ let t="", star=false; for(const id of ids){ const w=S.who[id]||famWho[id]||""; if(w.includes("★")) star=true; else t+=w; }
   return [...WHO].filter(c=>t.includes(c)).join("")+(star?"★":""); }
 function whoPaint(){ $("whoBox").querySelectorAll("button").forEach(b=>b.classList.toggle("on",whoV.includes(b.dataset.w))); }
 function whoSet(id){ if(whoV) S.who[id]=whoV; else delete S.who[id]; sSave(); }
