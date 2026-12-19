@@ -300,7 +300,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
 .seg.wseg{gap:6px}
 .seg.wseg button{width:28px;height:28px;min-width:0;padding:0;border-radius:50%;font-family:var(--display);font-stretch:75%;font-weight:800;font-size:11px;line-height:1;display:grid;place-items:center}
 /* 予定の画面のお知らせは上に出す */
-#msg{margin:4px 0 6px;font-size:13px;color:var(--ink);font-weight:600}
+#msg{margin:4px 0 6px;font-size:13px;color:var(--ink);font-weight:600;white-space:pre-line}
 #msg:empty{display:none}
 /* 家族とつなぐ（Supabase） */
 input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--well);border:1px solid var(--wellbd);box-shadow:inset 2px 2px 5px var(--sh2),inset -2px -2px 4px var(--hi);border-radius:6px;padding:10px 12px;box-sizing:border-box}
@@ -356,7 +356,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.8.4</div>
+  <div class="ver">v1.8.5</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -918,7 +918,7 @@ $("clear").addEventListener("click",()=>guarded(async()=>{
   const p=pages[pi];
   if(isF(p.id)){
     if(!famEdit(p.id)){ $("msg").textContent="家族の予定は削除できません"; return; }
-    if(gAsk!==p.id){ gAsk=p.id; $("msg").textContent="家族の予定です。もう一度押すと削除します（元に戻せません）"; return; }
+    if(gAsk!==p.id){ gAsk=p.id; $("msg").textContent="家族の予定です。\nもう一度押すと削除します（元に戻せません）"; return; }
     gAsk=null;
     try{ await famDel(p.id); buildPages(); pi=0; showPage(); showList(); $("msg").textContent="削除しました"; }
     catch(err){ $("msg").textContent=err.fmsg||"削除できませんでした。もう一度お試しください"; }
