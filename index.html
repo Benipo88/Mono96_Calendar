@@ -311,7 +311,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
 .shrow{display:flex;gap:8px;align-items:center;margin-top:8px;max-width:420px}
 .shrow #shTxt{flex:1;min-width:0}
 .shrow .ib{flex:none}
-.shpick{font-weight:900;font-size:20px;letter-spacing:-.01em;border-bottom:2px solid var(--ink);line-height:1.3}
+#shFromDow{font-family:var(--display);font-stretch:75%;font-weight:800;margin-left:-4px}
 #shFrom{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;min-height:0;cursor:pointer}
 #shTxt{width:100%;box-sizing:border-box;font:inherit;font-size:18px;letter-spacing:.15em;color:var(--ink);background:var(--well);border:1px solid var(--wellbd);box-shadow:inset 2px 2px 5px var(--sh2),inset -2px -2px 4px var(--hi);border-radius:6px;padding:8px 12px}
 /* 家族とつなぐ（Supabase） */
@@ -351,7 +351,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="sttl">予定の登録・出力</div>
   <div class="setrow"><button type="button" class="ib" id="doExport" aria-label="エクスポート"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><label class="ib" for="impFile" aria-label="インポート"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><input type="file" id="impFile" accept=".json,application/json,text/plain,application/octet-stream" class="fpick"></label></div>
   <div class="sttl">勤務の取込</div>
-  <div class="shrow"><span>開始日</span><label class="sh-dpick shpick"><span id="shFromTxt"></span><input type="date" id="shFrom" aria-label="開始日をえらぶ"></label></div>
+  <div class="shrow"><span>開始日</span><label class="sh-dpick"><span class="sh-date" id="shFromTxt"></span><input type="date" id="shFrom" aria-label="開始日をえらぶ"></label><span class="sh-dow" id="shFromDow"></span></div>
   <div class="shrow"><input type="text" id="shTxt" placeholder="遅遅早休早早" aria-label="Pさんの勤務（遅・早・休）" autocomplete="off"><button type="button" id="shGo" class="ib" aria-label="取込"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg></button><button type="button" id="shDel" class="ib" aria-label="取込んだ勤務を削除"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>
   <div class="msg" id="shMsg" style="white-space:pre-line"></div>
   <div class="sttl">テーマ</div>
@@ -372,7 +372,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.9.5</div>
+  <div class="ver">v1.9.6</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1547,8 +1547,9 @@ const dstr=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${St
 function isShift(v){ return !!v&&!v.yearly&&v.plan&&v.plan.length===1&&SHIFT.includes(v.plan); }
 const shW="P"; // 勤務はPさんだけ
 const shDow="日月火水木金土";
-function shShow(){ const v=$("shFrom").value; if(!v){ $("shFromTxt").textContent=""; return; } const d=new Date(v+"T00:00:00");
-  $("shFromTxt").textContent=`${d.getMonth()+1}/${d.getDate()}（${shDow[d.getDay()]}）`; }
+function shShow(){ const v=$("shFrom").value; if(!v){ $("shFromTxt").textContent=""; $("shFromDow").textContent=""; return; } const d=new Date(v+"T00:00:00");
+  $("shFromTxt").innerHTML=`<span class="mo">${d.getMonth()+1}</span><span class="sl">/</span><span class="dy">${d.getDate()}</span>`;
+  $("shFromDow").textContent=["S","M","T","W","T","F","S"][d.getDay()]; } // 予定の画面と同じ書き方
 $("shFrom").addEventListener("change",()=>{ if(!$("shFrom").value) $("shFrom").value=dstr(new Date()); shShow(); });
 $("openSet").addEventListener("click",()=>{ $("shFrom").value=dstr(new Date()); shShow(); $("shMsg").textContent=""; }); // 開くたびに今日から
 $("shGo").addEventListener("click",async()=>{
