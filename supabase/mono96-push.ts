@@ -124,9 +124,9 @@ function label(at: number, target: string) {
 
 export function plan(ev: Ev, whoTxt: string, nowMs: number): Due[] {
   const out: Due[] = [];
-  const who = whoTxt ? whoTxt + "：" : "";
-  const name = (ev.start_time ? stripTime(ev.title) : ev.title.trim()) || ev.title.trim() || "（名前なし）";
   const birthday = /誕生日/.test(ev.title + (ev.memo || ""));
+  const who = whoTxt && !birthday ? whoTxt + "：" : ""; // 誕生日♥には頭文字を付けない
+  const name = (ev.start_time ? stripTime(ev.title) : ev.title.trim()) || ev.title.trim() || "（名前なし）";
   const add = (kind: string, occ: string, at: number, make: (l: string) => string) =>
     out.push({ key: `${ev.id}|${kind}|${occ}`, at, title: "🔔 " + make(label(at, occ)), ev });
 
