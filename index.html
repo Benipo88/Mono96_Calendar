@@ -309,6 +309,8 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
 .mks .who{position:static;transform:none}
 .mks .shf{font-family:inherit;font-stretch:normal;font-weight:700;letter-spacing:0}
 .shrow{display:flex;gap:8px;align-items:center;margin-top:8px;max-width:420px}
+.shrow #shTxt{flex:1;min-width:0}
+.shrow .ib{flex:none}
 .shpick{font-weight:900;font-size:20px;letter-spacing:-.01em;border-bottom:2px solid var(--ink);line-height:1.3}
 #shFrom{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;min-height:0;cursor:pointer}
 #shTxt{width:100%;box-sizing:border-box;font:inherit;font-size:18px;letter-spacing:.15em;color:var(--ink);background:var(--well);border:1px solid var(--wellbd);box-shadow:inset 2px 2px 5px var(--sh2),inset -2px -2px 4px var(--hi);border-radius:6px;padding:8px 12px}
@@ -350,8 +352,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="setrow"><button type="button" class="ib" id="doExport" aria-label="エクスポート"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><label class="ib" for="impFile" aria-label="インポート"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><input type="file" id="impFile" accept=".json,application/json,text/plain,application/octet-stream" class="fpick"></label></div>
   <div class="sttl">勤務の取込</div>
   <div class="shrow"><span>開始日</span><label class="sh-dpick shpick"><span id="shFromTxt"></span><input type="date" id="shFrom" aria-label="開始日をえらぶ"></label></div>
-  <div class="shrow"><input type="text" id="shTxt" placeholder="遅遅早休早早" aria-label="Pさんの勤務（遅・早・休）" autocomplete="off"></div>
-  <div class="sbrow"><button type="button" id="shGo" class="save">取込</button></div>
+  <div class="shrow"><input type="text" id="shTxt" placeholder="遅遅早休早早" aria-label="Pさんの勤務（遅・早・休）" autocomplete="off"><button type="button" id="shGo" class="ib" aria-label="取込"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></button></div>
   <div class="msg" id="shMsg" style="white-space:pre-line"></div>
   <div class="sttl">テーマ</div>
   <div class="setrow"><div class="themes" role="group" aria-label="テーマ">
@@ -365,13 +366,13 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
     <div class="sbrow"><input type="password" id="sbPass" placeholder="パスワード" autocomplete="current-password"></div>
     <div class="sbrow"><button type="button" id="sbLogin" class="save">ログイン</button></div></div>
   <div id="sbIn" hidden><div class="sbwho" id="sbWho"></div>
-    <div class="sbrow"><button type="button" id="sbNow" class="save">今すぐ同期</button><button type="button" id="sbLogout" class="clear">ログアウト</button></div>
+    <div class="setrow"><button type="button" id="sbNow" class="ib" aria-label="今すぐ同期"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9M3 4v5h5M4 13a8 8 0 0 0 14.5 4.5L21 15M21 20v-5h-5"/></svg></button><button type="button" id="sbLogout" class="ib" aria-label="ログアウト"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg></button></div>
     <div class="sbrow"><input type="password" id="sbNewPass" placeholder="新しいパスワード（8文字以上）" autocomplete="new-password"></div>
     <div class="sbrow"><button type="button" id="sbSetPass" class="clear">パスワードを設定・変更</button></div></div>
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.9.2</div>
+  <div class="ver">v1.9.3</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
