@@ -302,6 +302,15 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
 /* 予定の画面のお知らせは上に出す */
 #msg{margin:4px 0 6px;font-size:13px;color:var(--ink);font-weight:600;white-space:pre-line}
 #msg:empty{display:none}
+
+/* 勤務（遅・早・休）の札 */
+.mks{position:absolute;top:25px;left:50%;transform:translateX(-50%);display:flex;gap:2px;white-space:nowrap}
+.cell.rowr .mks{top:32px}
+.mks .who{position:static;transform:none}
+.mks .shf{font-family:inherit;font-stretch:normal;font-weight:700;letter-spacing:0}
+.shrow{display:flex;gap:8px;align-items:center;margin-top:8px;max-width:420px}
+.shrow input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--well);border:1px solid var(--wellbd);border-radius:6px;padding:8px 10px}
+#shTxt{width:100%;box-sizing:border-box;font:inherit;font-size:18px;letter-spacing:.15em;color:var(--ink);background:var(--well);border:1px solid var(--wellbd);box-shadow:inset 2px 2px 5px var(--sh2),inset -2px -2px 4px var(--hi);border-radius:6px;padding:10px 12px;min-height:3.2em}
 /* 家族とつなぐ（Supabase） */
 input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--well);border:1px solid var(--wellbd);box-shadow:inset 2px 2px 5px var(--sh2),inset -2px -2px 4px var(--hi);border-radius:6px;padding:10px 12px;box-sizing:border-box}
 .sbrow{display:flex;gap:8px;margin-top:8px;max-width:420px}
@@ -338,6 +347,12 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="sh-top"><div class="sh-date" id="setTitle" style="font-size:20px">設定</div><span style="flex:1"></span><button type="button" class="ib" id="setClose" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="sttl">予定の登録・出力</div>
   <div class="setrow"><button type="button" class="ib" id="doExport" aria-label="エクスポート"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><label class="ib" for="impFile" aria-label="インポート"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><input type="file" id="impFile" accept=".json,application/json,text/plain,application/octet-stream" class="fpick"></label></div>
+  <div class="sttl">勤務の取込</div>
+  <div class="seg wseg" role="group" aria-label="誰の勤務" id="shWho" style="margin-top:8px"><button type="button" data-w="P">P</button><button type="button" data-w="R">R</button><button type="button" data-w="S">S</button><button type="button" data-w="K">K</button><button type="button" data-w="M">M</button></div>
+  <div class="shrow"><span>開始日</span><input type="date" id="shFrom"></div>
+  <div class="shrow"><textarea id="shTxt" placeholder="遅遅早休早早" aria-label="勤務（遅・早・休）"></textarea></div>
+  <div class="sbrow"><button type="button" id="shGo" class="save">取込</button></div>
+  <div class="msg" id="shMsg" style="white-space:pre-line"></div>
   <div class="sttl">テーマ</div>
   <div class="setrow"><div class="themes" role="group" aria-label="テーマ">
       <button type="button" class="sw w" id="thW" aria-label="白のテーマ"></button>
@@ -356,7 +371,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.8.5</div>
+  <div class="ver">v1.9.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -638,7 +653,14 @@ function render(){
       const hasMark=its.length>0;
       if(hasMark&&(HOLOF(s)||s===TODAY)) b.classList.add("busy");
       if(hasMark&&rs.length) b.classList.add("inrs");
-      if(hasMark){const dot=document.createElement("span");const bd=its.some(([id,v])=>/誕生日/.test((v.plan||"")+(v.memo||"")));const wl=whoOf(its.map(([id])=>id));dot.className=bd?"cake":wl?"who":"has";if(bd)dot.textContent="♥";else if(wl)dot.textContent=wl;b.appendChild(dot);}
+      if(hasMark){const bd=its.some(([id,v])=>/誕生日/.test((v.plan||"")+(v.memo||"")));
+  const shf=its.filter(([id,v])=>isShift(v)).map(([id,v])=>v.plan).join(""), rest=its.filter(([id,v])=>!isShift(v)); // 勤務は別の札
+  const wl=whoOf(rest.map(([id])=>id));
+  if(shf){ const box=document.createElement("span"); box.className="mks";
+    const c1=document.createElement("span"); c1.className="who shf"; c1.textContent=shf; box.appendChild(c1);
+    if(bd||wl||rest.length){ const c2=document.createElement("span"); c2.className="who"; c2.textContent=bd?"♥":(wl||"・"); box.appendChild(c2); }
+    b.appendChild(box);
+  } else {const dot=document.createElement("span");dot.className=bd?"cake":wl?"who":"has";if(bd)dot.textContent="♥";else if(wl)dot.textContent=wl;b.appendChild(dot);}}
       b.setAttribute("aria-label",`${m}月${d}日 ${DOW[wd]}曜日 ${inf.tags.map(t=>t.t).join(" ")} 予定${its.length+rs.length}件`);
       b.addEventListener("click",()=>{ if(b.dataset.lp){delete b.dataset.lp;return;} copyOn?pasteTo(s):openSheet(s); });
       onLong(b,()=>cellLong(s));
@@ -1517,6 +1539,38 @@ async function famCommit(p){
   else famI[p.id]={date:upd.start_date,plan,memo,yearly:!!upd.yearly};
   gRebuild(); render(); return true;
 }
+
+// ===== 勤務の取込（遅・早・休を、開始日から1日1文字ずつ入れる） =====
+const SHIFT="遅早休";
+const dstr=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function isShift(v){ return !!v&&!v.yearly&&v.plan&&v.plan.length===1&&SHIFT.includes(v.plan); }
+let shW="";
+$("shWho").addEventListener("click",e=>{ const b=e.target.closest("button[data-w]"); if(!b) return; shW=shW===b.dataset.w?"":b.dataset.w;
+  $("shWho").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.w===shW)); });
+$("openSet").addEventListener("click",()=>{ if(!$("shFrom").value) $("shFrom").value=dstr(new Date()); if(!shW&&myInitial){ shW=myInitial; $("shWho").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.w===shW)); } });
+$("shGo").addEventListener("click",async()=>{
+  const msg=t=>{ $("shMsg").textContent=t; };
+  const txt=$("shTxt").value.replace(/\s/g,""), from=$("shFrom").value;
+  if(!shW){ msg("誰の勤務かを選んでください"); return; }
+  if(!from){ msg("開始日を選んでください"); return; }
+  if(!txt){ msg("勤務（遅・早・休）を入力してください"); return; }
+  const bad=[...new Set([...txt].filter(c=>!SHIFT.includes(c)))];
+  if(bad.length){ msg(`使えない文字があります：${bad.join("・")}\n（使えるのは 遅・早・休 です）`); return; }
+  const d0=new Date(from+"T00:00:00"), days=[...txt].map((c,i)=>{ const d=new Date(d0); d.setDate(d.getDate()+i); return [dstr(d),c]; });
+  // すでにその人の勤務が入っている日があれば、何も取込まない
+  const all=Object.entries(items).concat(Object.entries(gItems));
+  const hit=days.filter(([dd])=>all.some(([id,v])=>v.date===dd&&isShift(v)&&((S.who[id]||famWho[id]||"")===shW)));
+  if(hit.length){ msg(`${shW}さんの勤務がもう入っている日があります。取込はしていません\n${hit.map(([dd])=>`${+dd.slice(5,7)}/${+dd.slice(8,10)}`).join("・")}`); return; }
+  $("shGo").disabled=true;
+  try{
+    for(const [dd,c] of days){ const id=newId("i-"); S.who[id]=shW; S.shared[id]=true; // 勤務は家族に見せる
+      await store.saveItem(id,{kind:"item",date:dd,plan:c,memo:"",yearly:false}); items[id]={date:dd,plan:c,memo:"",yearly:false}; }
+    sSave(); render(); $("shTxt").value="";
+    const last=days[days.length-1][0];
+    msg(`${shW}さんの勤務を${days.length}日分入れました（${+from.slice(5,7)}/${+from.slice(8,10)}〜${+last.slice(5,7)}/${+last.slice(8,10)}）`);
+  }catch(e){ msg("取込できませんでした。もう一度お試しください"); }
+  finally{ $("shGo").disabled=false; }
+});
 
 // アカウントに保存（ほかの日に開いても残る）
 (async()=>{
