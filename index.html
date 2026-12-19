@@ -343,7 +343,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
     <button type="button" class="ib sm2" id="phDel" aria-label="写真をけす" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div></div>
   <div class="sttl">家族とつなぐ</div>
-  <div id="sbOut"><div class="sbrow"><input type="email" id="sbMail" placeholder="メールアドレス" autocomplete="username" inputmode="email"></div>
+  <div id="sbOut"><div class="sbrow"><input type="email" id="sbMail" placeholder="ログインID（またはメールアドレス）" autocomplete="username" inputmode="email" autocapitalize="none"></div>
     <div class="sbrow"><input type="password" id="sbPass" placeholder="パスワード" autocomplete="current-password"></div>
     <div class="sbrow"><button type="button" id="sbLogin" class="save">ログイン</button><button type="button" id="sbSend" class="clear">メールで入る</button></div></div>
   <div id="sbIn" hidden><div class="sbwho" id="sbWho"></div>
@@ -351,7 +351,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.7.0</div>
+  <div class="ver">v1.7.1</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1414,7 +1414,7 @@ $("migGo").addEventListener("click",()=>sbMigDone([...$("migList").querySelector
 // 設定の中の「家族とつなぐ」
 function sbPanel(){
   $("sbOut").hidden=!!sbUser; $("sbIn").hidden=!sbUser;
-  $("sbWho").textContent=sbUser?`ログイン中：${sbUser.email||""}`:"";
+  $("sbWho").textContent=sbUser?`ログイン中：${String(sbUser.email||"").replace(/@mono96\.local$/,"")}`:"";
 }
 $("sbSend").addEventListener("click",async()=>{
   const mail=$("sbMail").value.trim();
@@ -1427,13 +1427,15 @@ $("sbSend").addEventListener("click",async()=>{
   sbMsg(error?"送れませんでした（"+error.message+"）":"メールを送りました。\n届いたリンクを押すと、MONO96が開いてログインします");
 });
 $("sbLogin").addEventListener("click",async()=>{
-  const mail=$("sbMail").value.trim(), pass=$("sbPass").value;
-  if(!mail||!pass){ sbMsg("メールアドレスとパスワードを入力してください"); return; }
+  // メールアドレスを使わない家族は、ログインID（例：p）だけで入る。中では「p@mono96.local」として扱う
+  let mail=$("sbMail").value.trim().toLowerCase(), pass=$("sbPass").value;
+  if(!mail||!pass){ sbMsg("ログインIDとパスワードを入力してください"); return; }
+  if(!mail.includes("@")) mail+="@mono96.local";
   if(!sb){ sbMsg("準備中です。少し待ってから、もう一度押してください"); return; }
   $("sbLogin").disabled=true; sbMsg("ログインしています…");
   const {error}=await sb.auth.signInWithPassword({email:mail,password:pass});
   $("sbLogin").disabled=false; $("sbPass").value="";
-  sbMsg(error?"ログインできませんでした。メールアドレスとパスワードを確かめてください":"ログインしました");
+  sbMsg(error?"ログインできませんでした。ログインIDとパスワードを確かめてください":"ログインしました");
 });
 $("sbNow").addEventListener("click",()=>{ sbMsg("同期中…"); sbSync(); });
 $("sbLogout").addEventListener("click",async()=>{ try{ await sb.auth.signOut(); }catch(e){} sbUser=null; famI={}; famR={}; famWho={}; myInitial=""; gRebuild(); render(); sbPanel(); sbMsg("ログアウトしました（自分の予定はスマホの中に残ります）"); });
