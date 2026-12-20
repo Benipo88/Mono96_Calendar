@@ -453,7 +453,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.21.1</div>
+  <div class="ver">v1.22.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1798,16 +1798,22 @@ $("shGo").addEventListener("click",async()=>{
   const d0=new Date(from+"T00:00:00"), days=[...txt].map((c,i)=>{ const d=new Date(d0); d.setDate(d.getDate()+i); return [dstr(d),c]; });
   // すでにその人の勤務が入っている日があれば、何も取込まない
   const all=Object.entries(items).concat(Object.entries(gItems));
-  const hit=days.filter(([dd])=>all.some(([id,v])=>v.date===dd&&isShift(v)&&((S.who[id]||famWho[id]||"")===shW)));
-  if(hit.length){ msg(`${shW}さんの勤務がもう入っています\n${hit.map(([dd])=>`${+dd.slice(5,7)}/${+dd.slice(8,10)}`).join("・")}（${hit.length}日）\n開始日か内容を直して、\n再度取込んでください`); return; }
+  const old=all.filter(([id,v])=>isShift(v)&&((S.who[id]||famWho[id]||"")===shW)&&days.some(([dd])=>dd===v.date)); // すでに入っている勤務（重なり含む）
+  const want=Object.fromEntries(days);
+  const diff=old.filter(([id,v])=>want[v.date]!==v.plan); // 中身がちがう日
+  if(diff.length){ const ds=[...new Set(diff.map(([id,v])=>v.date))].sort();
+    msg(`${shW}さんの勤務がちがう内容で入っています\n${ds.map(dd=>`${+dd.slice(5,7)}/${+dd.slice(8,10)}`).join("・")}（${ds.length}日）\n開始日か内容を直して、\n再度取込んでください`); return; }
   $("shGo").disabled=true;
   try{
+    // 全く同じ内容が入っていたら、いったん消してから入れ直す（二重に入っていた分も1つにまとめる）
+    for(const [id] of old){ if(isF(id)) await famDel(id); else { await store.removeItem(id); delete items[id]; } }
     for(const [dd,c] of days){ const id=newId("i-"); S.who[id]=shW; S.shared[id]=true; // 勤務は家族に共有
       await store.saveItem(id,{kind:"item",date:dd,plan:c,memo:"",yearly:false}); items[id]={date:dd,plan:c,memo:"",yearly:false}; }
     sSave(); render(); // 入力した勤務は消さずに残す（すぐ🗑で消せるように）
     const last=days[days.length-1][0];
-    msg(`${shW}さんの勤務を${days.length}日分入れました（${+from.slice(5,7)}/${+from.slice(8,10)}〜${+last.slice(5,7)}/${+last.slice(8,10)}）`);
-  }catch(e){ msg("取込できませんでした。もう一度お試しください"); }
+    const dup=old.length-new Set(old.map(([id,v])=>v.date)).size;
+    msg(`${shW}さんの勤務を${days.length}日分入れました（${+from.slice(5,7)}/${+from.slice(8,10)}〜${+last.slice(5,7)}/${+last.slice(8,10)}）`+(old.length?`\n同じ内容が入っていたので入れ直しました`+(dup>0?`（二重の${dup}件を整理）`:""):""));
+  }catch(e){ msg("取込できませんでした。もう一度お試しください"+(e&&e.message?"\n（"+e.message+"）":"")); render(); }
   finally{ $("shGo").disabled=false; }
 });
 
