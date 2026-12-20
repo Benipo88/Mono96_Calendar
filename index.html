@@ -453,7 +453,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.22.1</div>
+  <div class="ver">v1.22.2</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1716,7 +1716,7 @@ $("nOn").addEventListener("change",async e=>{
     } else {
       const s=await nCurrent();
       if(s){ if(sb&&sbUser) await sb.from("push_subs").delete().eq("endpoint",s.endpoint); await s.unsubscribe(); }
-      nMsg("このスマホへの通知を止めました");
+      nMsg(""); // 止めた時もメッセージを出さない
     }
   }catch(err){ nMsg((err&&err.message)||String(err)); }
   $("nOn").disabled=false; await nPanel();
