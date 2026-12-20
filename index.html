@@ -439,7 +439,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.18.4</div>
+  <div class="ver">v1.19.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -499,7 +499,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
     </div>
   </div>
   <div class="wrow">
-    <div class="seg wseg" role="group" aria-label="誰の予定" id="whoBox"><button type="button" data-w="P">P</button><button type="button" data-w="R">R</button><button type="button" data-w="S">S</button><button type="button" data-w="K">K</button><button type="button" data-w="M">M</button><button type="button" data-w="★" aria-label="みんなの予定">★</button></div>
+    <div class="seg wseg" role="group" aria-label="誰の予定" id="whoBox"><button type="button" data-w="P">P</button><button type="button" data-w="R">R</button><button type="button" data-w="S">S</button><button type="button" data-w="K">K</button><button type="button" data-w="M">M</button></div>
     <label class="gcal gsync shsw" id="shareRow" hidden><span>家族に共有</span><input type="checkbox" role="switch" id="inShare"></label>
   </div>
   <input type="text" id="inPlan" aria-label="予定">
@@ -794,7 +794,7 @@ function showPage(){
   }
   const ro=!isNew&&roOf(pages[pi].id);
   $("shareRow").hidden=!(S.migrated&&sbUser)||ro||(!isNew&&isF(pages[pi].id)); $("inShare").checked=!isNew&&!!S.shared[pages[pi].id]; $("inShare").disabled=ro; // 新しい予定は「自分だけ」から
-  whoV=isNew?(myInitial||""):(S.who[pages[pi].id]||famWho[pages[pi].id]||""); whoPaint(); $("whoBox").querySelectorAll("button").forEach(b=>b.disabled=ro);
+  whoV=isNew?(myInitial||""):(S.who[pages[pi].id]||famWho[pages[pi].id]||""); if(whoV.includes("★")) whoV="PRSKM"; /* 前の★は全員として表示 */ whoPaint(); $("whoBox").querySelectorAll("button").forEach(b=>b.disabled=ro);
   if(cur){ $("inDay").value=cur; shHead(cur); } dayRo=ro; dayPickOn();
   showDates(); $("msg").textContent=""; snap0=formState(); autoYear=false;
   ["inPlan","inMemo","inFrom","inTo","mDay","mRange","mYear"].forEach(i=>{$(i).disabled=ro;});
@@ -1679,7 +1679,9 @@ $("openSet").addEventListener("click",()=>{ nPanel(); });
 const WHO="PRSKM";
 const whoCanon=t=>{ t=String(t||""); if(t.includes("★")) return "★"; return [...WHO].filter(c=>t.includes(c)).join(""); };
 function whoOf(ids){ try{ return whoOf2(ids); }catch(e){ return ""; } } // 読みこみ前は空
-function whoOf2(ids){ let t="", star=false; for(const id of ids){ const w=S.who[id]||famWho[id]||""; if(w.includes("★")) star=true; else t+=w; }
+// 1つの予定に4人以上が選ばれていたら、カレンダーでは★（みんなの予定）にして表示する
+const whoStar=w=>w.includes("★")||[...WHO].filter(c=>w.includes(c)).length>=4;
+function whoOf2(ids){ let t="", star=false; for(const id of ids){ const w=S.who[id]||famWho[id]||""; if(whoStar(w)) star=true; else t+=w; }
   return [...WHO].filter(c=>t.includes(c)).join("")+(star?"★":""); }
 function whoPaint(){ $("whoBox").querySelectorAll("button").forEach(b=>b.classList.toggle("on",whoV.includes(b.dataset.w))); }
 function whoSet(id){ if(whoV) S.who[id]=whoV; else delete S.who[id]; sSave(); }
