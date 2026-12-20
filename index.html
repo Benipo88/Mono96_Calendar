@@ -182,7 +182,9 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--p
 .sec .sttl+*{margin-top:4px}
 .sec .nhead{margin:10px 0 0;max-width:none} /* スマホ通知：見出しとスイッチを1行に */
 .nhead .sttl{margin:0}
-.pwbtn{padding:6px 12px;font-size:13px}
+.pwbtn{flex:none;padding:8px 14px;font-size:13px} /* パスワード変更：濃い背景 */
+.sbrow .pwset{flex:none;white-space:nowrap} /* 変更するボタンは入力欄の右 */
+.sbrow #sbNewPass{flex:1;min-width:0}
 .sechd{display:flex;align-items:center;gap:8px} /* 見出しとボタンを1行に */
 .sechd .sttl{margin:0}
 .pwbtn[hidden]{display:none}
@@ -389,22 +391,21 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
       </div></div>
   </section>
   <section class="sec"><div class="sttl">その他</div><!-- ログイン・パスワード変更・スマホ通知をまとめた枠 -->
-    <div class="sechd"><button type="button" id="sbPwBtn" class="clear pwbtn" hidden>パスワード変更</button></div>
+    <div class="sechd"><button type="button" id="sbPwBtn" class="save pwbtn" hidden>パスワード変更</button></div>
     <div id="sbOut"><div class="sbrow"><input type="email" id="sbMail" placeholder="ログインID" autocomplete="username" inputmode="email" autocapitalize="none"></div>
       <div class="sbrow"><input type="password" id="sbPass" placeholder="パスワード" autocomplete="current-password"></div>
       <div class="sbrow"><button type="button" id="sbLogin" class="save">ログイン</button></div></div>
     <div id="sbIn" hidden><div class="sbwho" id="sbWho" hidden></div><!-- ログイン中の表示は、カレンダー右上の凹の札に移した -->
       <!-- 同期・ログアウトはふだん使わないので隠す（プログラムは残す） --><div class="setrow" hidden><button type="button" id="sbNow" class="ib" hidden aria-label="今すぐ同期"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9M3 4v5h5M4 13a8 8 0 0 0 14.5 4.5L21 15M21 20v-5h-5"/></svg></button><button type="button" id="sbLogout" class="ib" aria-label="ログアウト" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
       <div id="sbPwBox" hidden><!-- 「パスワード変更」を押した時だけ出す -->
-        <div class="sbrow"><input type="password" id="sbNewPass" placeholder="新しいパスワード（8文字以上）" autocomplete="new-password"></div>
-        <div class="sbrow"><button type="button" id="sbSetPass" class="clear">変更する</button></div></div></div>
+        <div class="sbrow"><input type="password" id="sbNewPass" placeholder="新しいパスワード（8文字〜）" autocomplete="new-password"><button type="button" id="sbSetPass" class="clear pwset">変更する</button></div></div></div>
     <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
     <label class="gcal gsync nhead"><span>スマホ通知</span><input type="checkbox" role="switch" id="nOn" aria-label="このスマホに通知する"></label>
     <div class="msg" id="nMsg" style="white-space:pre-line"></div>
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.14.0</div>
+  <div class="ver">v1.14.1</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
