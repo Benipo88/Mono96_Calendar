@@ -30,8 +30,9 @@ header.top{display:flex;align-items:flex-start;justify-content:space-between;pad
 /* ログイン中のID：カレンダー右上の凹んだ札 */
 .mebadge{display:grid;place-items:center;min-width:38px;height:36px;padding:0 8px;box-sizing:border-box;border-radius:6px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);font:inherit;font-weight:800;font-size:15px;cursor:pointer} /* 濃い色の札 */
 .mebadge[hidden]{display:none}
-.memenu{position:absolute;top:calc(100% + 8px);right:0;z-index:80;width:300px;max-width:calc(100vw - 24px);padding:6px;box-sizing:border-box;border-radius:12px;background:var(--paper);border:1px solid var(--bd);box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.memenu{position:absolute;top:calc(100% + 8px);right:0;z-index:80;width:170px;max-width:calc(100vw - 24px);padding:6px;box-sizing:border-box;border-radius:12px;background:var(--paper);border:1px solid var(--bd);box-shadow:0 10px 28px rgba(0,0,0,.22)}
 .memenu[hidden]{display:none}
+.memenu:has(#sbPwBox:not([hidden])){width:290px} /* パスワードを入力する時だけ広げる */
 /* 開いた時のログイン画面 */
 .loginscr{position:fixed;inset:0;z-index:200;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
 .loginscr[hidden]{display:none}
@@ -435,7 +436,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.17.5</div>
+  <div class="ver">v1.17.6</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
