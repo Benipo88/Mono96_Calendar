@@ -404,7 +404,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.13.1</div>
+  <div class="ver">v1.13.2</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1446,7 +1446,7 @@ async function sbSync(){
         else ni[id]={date:r.start_date,plan:r.title||"",memo:r.memo||"",yearly:!!r.yearly}; }
       items=ni; ranges=nr; S.shared=sh; S.who=wh; famI=fi; famR=fr; famWho=fw; famSh=fs; gRebuild(); S.last=Date.now(); lsWrite(); sSave(); render();
     }
-    sbMsg("同期しました（"+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+"）"); ok=true;
+    sbMsg(""); ok=true; // うまくいった時は何も出さない（前のエラー表示は消す）
   }catch(e){ sbMsg(sbErr(e)); gStatus(sbErr(e),6); }
   finally{
     sbBusy=false;
