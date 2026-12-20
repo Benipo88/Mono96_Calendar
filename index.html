@@ -35,6 +35,9 @@ header.top{display:flex;align-items:flex-start;justify-content:space-between;pad
 /* 開いた時のログイン画面 */
 .loginscr{position:fixed;inset:0;z-index:200;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
 .loginscr[hidden]{display:none}
+/* ログインボタン：文字の左に小さい96のロゴ */
+.lgbtn{display:flex;align-items:center;justify-content:center;gap:8px}
+.btnlogo{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--paper);color:var(--ink);font-family:var(--display);font-weight:900;font-size:12px;letter-spacing:-.02em;line-height:1}
 .ls-box{width:100%;max-width:320px;display:flex;flex-direction:column}
 .ls-box .sbrow{max-width:none}
 .ls-logo{align-self:center;width:132px;height:132px;margin-bottom:28px;border-radius:28px;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-family:var(--display)}
@@ -404,7 +407,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <section class="sec" id="loginSec"><div class="sttl">MONO96ログイン</div><!-- ログインしていない時だけ、一番上に出す -->
     <div id="sbOut"><div class="sbrow"><input type="email" id="sbMail" placeholder="ログインID" autocomplete="username" inputmode="email" autocapitalize="none"></div>
       <div class="sbrow"><input type="password" id="sbPass" placeholder="パスワード" autocomplete="current-password"></div>
-      <div class="sbrow"><button type="button" id="sbLogin" class="save">ログイン</button></div></div>
+      <div class="sbrow"><button type="button" id="sbLogin" class="save lgbtn"><span class="btnlogo" aria-hidden="true">96</span>ログイン</button></div></div>
     <div id="sbIn" hidden><div class="sbwho" id="sbWho" hidden></div><!-- ログイン中の表示は、カレンダー右上の凹の札に移した -->
       <!-- 同期・ログアウトはふだん使わないので隠す（プログラムは残す） --><div class="setrow" hidden><button type="button" id="sbNow" class="ib" hidden aria-label="今すぐ同期"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9M3 4v5h5M4 13a8 8 0 0 0 14.5 4.5L21 15M21 20v-5h-5"/></svg></button><button type="button" id="sbLogout" class="ib" aria-label="ログアウト" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
     <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
@@ -430,7 +433,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.16.2</div>
+  <div class="ver">v1.16.3</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -511,7 +514,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
     <div class="ls-logo" aria-hidden="true"><b>96</b><span>MONO</span><small>Calendar</small></div>
     <div class="sbrow"><input type="email" id="lsId" placeholder="ログインID" autocomplete="username" inputmode="email" autocapitalize="none"></div>
     <div class="sbrow"><input type="password" id="lsPass" placeholder="パスワード" autocomplete="current-password"></div>
-    <div class="sbrow"><button type="button" id="lsGo" class="save">ログイン</button></div>
+    <div class="sbrow"><button type="button" id="lsGo" class="save lgbtn"><span class="btnlogo" aria-hidden="true">96</span>ログイン</button></div>
     <div class="msg" id="lsMsg" style="white-space:pre-line"></div>
     <button type="button" class="ls-later" id="lsLater">あとから設定画面で</button>
   </div>
