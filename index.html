@@ -320,7 +320,9 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
 .sbrow .save,.sbrow .clear{padding:10px 12px}
 .sbrow .clear:disabled{opacity:.4;cursor:default}
 .sbwho{font-size:14px;margin-top:8px;word-break:break-all}
-.shsw{margin-top:10px}
+.wrow{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.wrow .wseg{margin:0}
+.wrow .shsw{margin:0 0 0 auto;gap:8px;font-size:13px;flex:none;max-width:none} /* 家族に見せる：誰の予定かと同じ行の右端 */
 .mlist{margin-top:10px;border-top:1px solid var(--line)}
 .mrow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
 .mrow input{width:20px;height:20px;accent-color:var(--ink);margin:0;flex:none}
@@ -377,7 +379,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="msg" id="nMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.10.2</div>
+  <div class="ver">v1.10.3</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -436,10 +438,12 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
       <label class="dbox"><span id="tTo"></span><input type="date" id="inTo" aria-label="終了"></label>
     </div>
   </div>
-  <div class="seg wseg" role="group" aria-label="誰の予定" id="whoBox"><button type="button" data-w="P">P</button><button type="button" data-w="R">R</button><button type="button" data-w="S">S</button><button type="button" data-w="K">K</button><button type="button" data-w="M">M</button><button type="button" data-w="★" aria-label="みんなの予定">★</button></div>
+  <div class="wrow">
+    <div class="seg wseg" role="group" aria-label="誰の予定" id="whoBox"><button type="button" data-w="P">P</button><button type="button" data-w="R">R</button><button type="button" data-w="S">S</button><button type="button" data-w="K">K</button><button type="button" data-w="M">M</button><button type="button" data-w="★" aria-label="みんなの予定">★</button></div>
+    <label class="gcal gsync shsw" id="shareRow" hidden><span>家族に見せる</span><input type="checkbox" role="switch" id="inShare"></label>
+  </div>
   <input type="text" id="inPlan" aria-label="予定">
   <textarea id="inMemo" aria-label="メモ"></textarea>
-  <label class="gcal gsync shsw" id="shareRow" hidden><span>家族に見せる</span><input type="checkbox" role="switch" id="inShare"></label>
   </div>
 </div>
 <div class="rp" id="rp" hidden role="dialog" aria-modal="true" aria-labelledby="rpSel">
