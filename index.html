@@ -203,6 +203,7 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--p
 .sec .sttl{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--ink)}
 .sec .sttl+*{margin-top:4px}
 .secth{padding-bottom:20px} /* テーマ：下の余白を少し広く */
+.secth .sttl+*{margin-top:12px} /* テーマ：四角を見出しから少し離す */
 .sec .nhead{margin:10px 0 0;max-width:none}
 .sh-top .ntop{margin:0 12px 0 0;max-width:none;gap:8px;font-size:14px} /* 予定通知：設定の✕の左隣 */
 #nMsg:empty{display:none} /* スマホ通知：見出しとスイッチを1行に */
@@ -434,7 +435,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.17.1</div>
+  <div class="ver">v1.17.2</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
