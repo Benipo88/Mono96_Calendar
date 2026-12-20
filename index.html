@@ -26,7 +26,9 @@ header.top{display:flex;align-items:flex-start;justify-content:space-between;pad
 .jump{position:relative;display:inline-flex;align-items:flex-end;gap:4px;cursor:pointer;margin:0;letter-spacing:0;color:var(--ink)}
 .jump .caret{font-size:14px;line-height:1;padding-bottom:6px;color:var(--wk)}
 .jump input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
-.qnav{display:flex;gap:8px}
+.qnav{display:flex;gap:8px;align-items:center}
+/* ログイン中のID：カレンダー右上の凹んだ札 */
+.mebadge{display:grid;place-items:center;min-width:36px;height:36px;padding:0 8px;box-sizing:border-box;border-radius:8px;background:var(--well);border:1px solid var(--wellbd);box-shadow:inset 2px 2px 5px var(--sh2),inset -2px -2px 4px var(--hi);font-weight:800;font-size:15px;color:var(--ink)}
 .ynav{display:flex;align-items:center;gap:6px;min-width:0}
 .ynav .jump{align-items:center}
 .ynav .jump .caret{padding-bottom:0}
@@ -183,7 +185,7 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--p
 .pwbtn{margin-left:auto;padding:8px 12px;font-size:13px}
 .setrow{display:flex;align-items:center;gap:10px;margin-top:8px}
 .setrow label.ib{margin:0;color:var(--ink)}
-.themes{display:flex;align-items:center;gap:10px}
+.themes{display:flex;align-items:center;gap:16px}
 .themes .sw{flex:none}
 .sw{width:40px;height:40px;border-radius:8px;cursor:pointer;padding:0;border:1.5px solid #8e8e8e;box-shadow:2px 2px 5px var(--sh)}
 .sw.w{background:#ffffff}.sw.b{background:#111111}
@@ -352,6 +354,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
     <label class="jump" for="jumpTo"><span class="h2" id="yr">2026</span><span class="caret">▾</span>
       <input type="month" id="jumpTo" aria-label="はじめの月をえらぶ"></label></div>
     <div class="qnav">
+      <span class="mebadge" id="meBadge" hidden aria-label="ログイン中のID"></span>
       <button type="button" id="gSyncBtn" class="ib" aria-label="Googleと つなぐ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
       <button type="button" id="openFind" class="ib" aria-label="検索"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
       <button type="button" id="openSet" class="ib" aria-label="設定"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -385,7 +388,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
     <div id="sbOut"><div class="sbrow"><input type="email" id="sbMail" placeholder="ログインID" autocomplete="username" inputmode="email" autocapitalize="none"></div>
       <div class="sbrow"><input type="password" id="sbPass" placeholder="パスワード" autocomplete="current-password"></div>
       <div class="sbrow"><button type="button" id="sbLogin" class="save">ログイン</button></div></div>
-    <div id="sbIn" hidden><div class="sbwho" id="sbWho"></div>
+    <div id="sbIn" hidden><div class="sbwho" id="sbWho" hidden></div><!-- ログイン中の表示は、カレンダー右上の凹の札に移した -->
       <div class="setrow"><button type="button" id="sbNow" class="ib" aria-label="今すぐ同期"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9M3 4v5h5M4 13a8 8 0 0 0 14.5 4.5L21 15M21 20v-5h-5"/></svg></button><button type="button" id="sbLogout" class="ib" aria-label="ログアウト"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button><button type="button" id="sbPwBtn" class="clear pwbtn">パスワード変更</button></div>
       <div id="sbPwBox" hidden><!-- 「パスワード変更」を押した時だけ出す -->
         <div class="sbrow"><input type="password" id="sbNewPass" placeholder="新しいパスワード（8文字以上）" autocomplete="new-password"></div>
@@ -397,7 +400,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.12.4</div>
+  <div class="ver">v1.13.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1480,7 +1483,9 @@ $("migGo").addEventListener("click",()=>sbMigDone([...$("migList").querySelector
 // 設定の中の「家族とつなぐ」
 function sbPanel(){
   $("sbOut").hidden=!!sbUser; $("sbIn").hidden=!sbUser;
-  $("sbWho").textContent=sbUser?`ログイン中：${String(sbUser.email||"").replace(/@mono96\.local$/,"")}`:"";
+  const me=sbUser?String(sbUser.email||"").replace(/@mono96\.local$/,""):"";
+  $("sbWho").textContent=me?`ログイン中：${me}`:"";
+  $("meBadge").textContent=me; $("meBadge").hidden=!me; // カレンダー右上の凹の札
 }
 $("sbLogin").addEventListener("click",async()=>{
   // メールアドレスを使わない家族は、ログインID（例：p）だけで入る。中では「p@mono96.local」として扱う
