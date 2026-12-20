@@ -46,9 +46,12 @@ button.jump{background:none;border:0;padding:0;font:inherit;-webkit-tap-highligh
 .dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .dp-d{height:38px;border:0;border-radius:8px;background:none;font:inherit;font-family:var(--display);font-weight:800;font-size:16px;color:var(--ink);cursor:pointer}
 .dp-d.wk{color:var(--wk)}
-.dp-d.hol{text-decoration:underline;text-underline-offset:3px} /* 祝日 */
-.dp-d.now{outline:2px solid var(--ink);outline-offset:-3px} /* 今日 */
-.dp-d.on{background:var(--ink);color:var(--paper);outline:0} /* 今の日付 */
+.dp-d span,.rp-d span{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%}
+.dp-d.hol span,.rp-d.hol span{background:var(--ink);color:var(--paper)} /* 祝日：3か月のカレンダーと同じ黒丸 */
+.dp-d.now{background:var(--ink);color:var(--paper)} /* 今日：3か月のカレンダーと同じ黒塗り */
+.dp-d.now.hol span,.rp-d.now.hol span{background:var(--paper);color:var(--ink)}
+.dp-d.on{background:var(--rfill);color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)} /* 選んでいる日：灰色＋太枠 */
+.dp-d.now.on{background:var(--ink);color:var(--paper);box-shadow:inset 0 0 0 3px var(--rfill)}
 #dPick{z-index:130}
 .ym-m.on{background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:none} /* 今、真ん中に出している月 */
 .qnav{display:flex;gap:8px;align-items:center;position:relative}
@@ -296,11 +299,12 @@ label.sw.ph{margin:0;overflow:hidden}
 .rp-grid{column-gap:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .rp-d{display:grid;place-items:center;height:38px;font-family:var(--display);font-weight:800;font-size:16px;color:var(--ink);cursor:pointer}
 .rp-d.wk{color:var(--wk)}
-.rp-d.hol{text-decoration:underline;text-underline-offset:3px} /* 祝日 */
-.rp-d.now{outline:2px solid var(--ink);outline-offset:-3px;border-radius:8px} /* 今日 */
+.rp-d.now{background:var(--ink);color:var(--paper);border-radius:8px} /* 今日：黒塗り */
 .rp-d.in{background:var(--rfill);border-radius:0}
 .rp-d.s{border-radius:8px 0 0 8px}.rp-d.e{border-radius:0 8px 8px 0}.rp-d.s.e{border-radius:8px}
-.rp-d.s,.rp-d.e{background:var(--ink);color:var(--paper);outline:0}
+.rp-d.s,.rp-d.e{color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)} /* はじめ・さいごの日：灰色＋太枠 */
+.rp-d.now.in{background:var(--ink);color:var(--paper)}
+.rp-d.now.s,.rp-d.now.e{box-shadow:inset 0 0 0 3px var(--rfill)}
 .rp-flip{background:var(--rfill)!important} /* なぞり中、めくる場所に指がある */
 #inPlan{margin-bottom:8px}
 textarea{min-height:72px}
@@ -471,7 +475,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.25.0</div>
+  <div class="ver">v1.26.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -877,7 +881,7 @@ function showDates(){ const f=v=>v?`${Number(v.slice(5,7))}/${Number(v.slice(8,1
     for(let i=0;i<42;i++){ const e=grid.children[i], d=i-off+1;
       if(d<1||d>n){ e.className=""; e.textContent=""; delete e.dataset.d; e.hidden=i>=35&&n+off<=35; continue; }
       const v=key(Y,M,d); let c="rp-d"; if(i%7===6) c+=" wk"; if(HOLOF(v)) c+=" hol"; if(v===TODAY) c+=" now";
-      e.className=c; e.dataset.d=v; e.textContent=d; e.hidden=false; }
+      e.className=c; e.dataset.d=v; e.innerHTML=`<span>${d}</span>`; e.hidden=false; }
     paint();
   }
   function paint(){ const [lo,hi]=lohi();
@@ -1069,7 +1073,7 @@ function dpPaint(){ const ds=dpIn&&dpIn.value||"", first=new Date(dpY,dpM-1,1).g
   let h=""; for(let i=0;i<first;i++) h+='<span></span>';
   for(let d=1;d<=n;d++){ const v=`${dpY}-${String(dpM).padStart(2,"0")}-${String(d).padStart(2,"0")}`, wd=(first+d-1)%7;
     let c="dp-d"; if(wd===6) c+=" wk"; if(HOLOF(v)) c+=" hol"; if(v===TODAY) c+=" now"; if(v===ds) c+=" on";
-    h+=`<button type="button" class="${c}" data-v="${v}" aria-label="${dpM}月${d}日">${d}</button>`; }
+    h+=`<button type="button" class="${c}" data-v="${v}" aria-label="${dpM}月${d}日"><span>${d}</span></button>`; }
   $("dpGrid").innerHTML=h; }
 function dpOpen(inp){ dpIn=inp; const v=inp.value||TODAY; dpY=Number(v.slice(0,4)); dpM=Number(v.slice(5,7)); dpPaint(); $("dPick").hidden=false; }
 function dpClose(){ $("dPick").hidden=true; dpIn=null; }
