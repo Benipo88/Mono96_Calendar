@@ -178,6 +178,9 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--p
 .sec>:last-child{margin-bottom:0}
 .sec .sttl{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--ink)}
 .sec .sttl+*{margin-top:4px}
+.sec .nhead{margin:0;max-width:none} /* スマホ通知：見出しとスイッチを1行に */
+.nhead .sttl{margin:0}
+.pwbtn{margin-left:auto;padding:8px 12px;font-size:13px}
 .setrow{display:flex;align-items:center;gap:10px;margin-top:8px}
 .setrow label.ib{margin:0;color:var(--ink)}
 .themes{display:flex;align-items:center;gap:10px}
@@ -378,18 +381,18 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
       <div class="sbrow"><input type="password" id="sbPass" placeholder="パスワード" autocomplete="current-password"></div>
       <div class="sbrow"><button type="button" id="sbLogin" class="save">ログイン</button></div></div>
     <div id="sbIn" hidden><div class="sbwho" id="sbWho"></div>
-      <div class="setrow"><button type="button" id="sbNow" class="ib" aria-label="今すぐ同期"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9M3 4v5h5M4 13a8 8 0 0 0 14.5 4.5L21 15M21 20v-5h-5"/></svg></button><button type="button" id="sbLogout" class="ib" aria-label="ログアウト"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
-      <div class="sbrow"><input type="password" id="sbNewPass" placeholder="新しいパスワード（8文字以上）" autocomplete="new-password"></div>
-      <div class="sbrow"><button type="button" id="sbSetPass" class="clear">パスワードを設定・変更</button></div></div>
+      <div class="setrow"><button type="button" id="sbNow" class="ib" aria-label="今すぐ同期"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9M3 4v5h5M4 13a8 8 0 0 0 14.5 4.5L21 15M21 20v-5h-5"/></svg></button><button type="button" id="sbLogout" class="ib" aria-label="ログアウト"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button><button type="button" id="sbPwBtn" class="clear pwbtn">パスワード変更</button></div>
+      <div id="sbPwBox" hidden><!-- 「パスワード変更」を押した時だけ出す -->
+        <div class="sbrow"><input type="password" id="sbNewPass" placeholder="新しいパスワード（8文字以上）" autocomplete="new-password"></div>
+        <div class="sbrow"><button type="button" id="sbSetPass" class="clear">変更する</button></div></div></div>
     <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   </section>
-  <section class="sec"><div class="sttl">通知</div>
-    <label class="gcal gsync"><span>このスマホに通知する</span><input type="checkbox" role="switch" id="nOn"></label>
+  <section class="sec"><label class="gcal gsync nhead"><span class="sttl">スマホ通知</span><input type="checkbox" role="switch" id="nOn" aria-label="このスマホに通知する"></label>
     <div class="msg" id="nMsg" style="white-space:pre-line"></div>
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.12.0</div>
+  <div class="ver">v1.12.1</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1492,7 +1495,13 @@ $("sbSetPass").addEventListener("click",async()=>{
   $("sbSetPass").disabled=true; sbMsg("設定しています…");
   const {error}=await sb.auth.updateUser({password:pw});
   $("sbSetPass").disabled=false; $("sbNewPass").value="";
-  sbMsg(error?"設定できませんでした（"+error.message+"）":"パスワードを設定しました。次からはパスワードでもログインできます");
+  if(!error) $("sbPwBox").hidden=true;
+  sbMsg(error?"変更できませんでした（"+error.message+"）":"パスワードを変更しました");
+});
+// 「パスワード変更」を押した時だけ、入力欄と変更ボタンを出す（もう一度押すと閉じる）
+$("sbPwBtn").addEventListener("click",()=>{
+  const box=$("sbPwBox"); box.hidden=!box.hidden; $("sbNewPass").value=""; sbMsg("");
+  if(!box.hidden) $("sbNewPass").focus();
 });
 $("sbNow").addEventListener("click",()=>{ sbMsg("同期中…"); sbSync(); });
 $("sbLogout").addEventListener("click",async()=>{ try{ await sb.auth.signOut(); }catch(e){} sbUser=null; famI={}; famR={}; famWho={}; myInitial=""; gRebuild(); render(); sbPanel(); sbMsg("ログアウトしました（自分の予定はスマホの中に残ります）"); });
