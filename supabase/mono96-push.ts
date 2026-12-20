@@ -124,6 +124,8 @@ function label(at: number, target: string) {
 
 export function plan(ev: Ev, whoTxt: string, nowMs: number): Due[] {
   const out: Due[] = [];
+  // Supabaseの時刻は「16:40:00」のように秒まで入っているので、「16:40」にそろえる
+  if (ev.start_time) ev = { ...ev, start_time: String(ev.start_time).slice(0, 5) };
   const birthday = /誕生日/.test(ev.title + (ev.memo || ""));
   const who = whoTxt && !birthday ? whoTxt + "：" : ""; // 誕生日♥には頭文字を付けない
   const name = (ev.start_time ? stripTime(ev.title) : ev.title.trim()) || ev.title.trim() || "（名前なし）";
