@@ -372,7 +372,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
 .sbwho{font-size:14px;margin-top:8px;word-break:break-all}
 .wrow{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 .wrow .wseg{margin:0}
-.wrow .shsw{margin:0 0 0 auto;gap:8px;font-size:13px;flex:none;max-width:none} /* 家族に見せる：誰の予定かと同じ行の右端 */
+.wrow .shsw{margin:0 0 0 auto;gap:8px;font-size:13px;flex:none;max-width:none} /* 家族に共有：誰の予定かと同じ行の右端 */
 .mlist{margin-top:10px;border-top:1px solid var(--line)}
 .mrow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
 .mrow input{width:20px;height:20px;accent-color:var(--ink);margin:0;flex:none}
@@ -435,7 +435,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.17.2</div>
+  <div class="ver">v1.17.3</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -496,7 +496,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </div>
   <div class="wrow">
     <div class="seg wseg" role="group" aria-label="誰の予定" id="whoBox"><button type="button" data-w="P">P</button><button type="button" data-w="R">R</button><button type="button" data-w="S">S</button><button type="button" data-w="K">K</button><button type="button" data-w="M">M</button><button type="button" data-w="★" aria-label="みんなの予定">★</button></div>
-    <label class="gcal gsync shsw" id="shareRow" hidden><span>家族に見せる</span><input type="checkbox" role="switch" id="inShare"></label>
+    <label class="gcal gsync shsw" id="shareRow" hidden><span>家族に共有</span><input type="checkbox" role="switch" id="inShare"></label>
   </div>
   <input type="text" id="inPlan" aria-label="予定">
   <textarea id="inMemo" aria-label="メモ"></textarea>
@@ -1743,7 +1743,7 @@ $("shGo").addEventListener("click",async()=>{
   if(hit.length){ msg(`${shW}さんの勤務がもう入っています\n${hit.map(([dd])=>`${+dd.slice(5,7)}/${+dd.slice(8,10)}`).join("・")}（${hit.length}日）\n開始日か内容を直して、\n再度取込んでください`); return; }
   $("shGo").disabled=true;
   try{
-    for(const [dd,c] of days){ const id=newId("i-"); S.who[id]=shW; S.shared[id]=true; // 勤務は家族に見せる
+    for(const [dd,c] of days){ const id=newId("i-"); S.who[id]=shW; S.shared[id]=true; // 勤務は家族に共有
       await store.saveItem(id,{kind:"item",date:dd,plan:c,memo:"",yearly:false}); items[id]={date:dd,plan:c,memo:"",yearly:false}; }
     sSave(); render(); // 入力した勤務は消さずに残す（すぐ🗑で消せるように）
     const last=days[days.length-1][0];
