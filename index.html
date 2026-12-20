@@ -339,7 +339,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
 .shrow .ib{flex:none}
 /* 勤務の取込：開始日は見出し（13px）より小さく */
 .shfrom{font-size:12px;color:var(--sub);gap:6px}
-.shfrom .sh-date{font-size:12px;font-weight:700;letter-spacing:0;color:var(--ink)}
+.shfrom .sh-date{font-size:15px;font-weight:900;letter-spacing:0;color:var(--ink)} /* 日付だけ少し大きく太字に */
 .shfrom .sh-dow{font-size:10px}
 #shFromDow{font-family:var(--display);font-stretch:75%;font-weight:800;margin-left:-4px}
 #shFrom{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;min-height:0;cursor:pointer}
@@ -419,7 +419,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.15.0</div>
+  <div class="ver">v1.15.1</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1687,8 +1687,10 @@ const shDow="日月火水木金土";
 function shShow(){ const v=$("shFrom").value; if(!v){ $("shFromTxt").textContent=""; $("shFromDow").textContent=""; return; } const d=new Date(v+"T00:00:00");
   $("shFromTxt").innerHTML=`<span class="mo">${d.getMonth()+1}</span><span class="sl">/</span><span class="dy">${d.getDate()}</span>`;
   $("shFromDow").textContent=["S","M","T","W","T","F","S"][d.getDay()]; } // 予定の画面と同じ書き方
-$("shFrom").addEventListener("change",()=>{ if(!$("shFrom").value) $("shFrom").value=dstr(new Date()); shShow(); });
-$("openSet").addEventListener("click",()=>{ $("shFrom").value=dstr(new Date()); shShow(); $("shMsg").textContent=""; }); // 開くたびに今日から
+// 勤務の開始日は「今日の次の月曜日」（今日が月曜なら、来週の月曜）
+function nextMon(){ const d=new Date(); d.setDate(d.getDate()+((8-d.getDay())%7||7)); return dstr(d); }
+$("shFrom").addEventListener("change",()=>{ if(!$("shFrom").value) $("shFrom").value=nextMon(); shShow(); });
+$("openSet").addEventListener("click",()=>{ $("shFrom").value=nextMon(); shShow(); $("shMsg").textContent=""; }); // 開くたびに次の月曜から
 $("shGo").addEventListener("click",async()=>{
   const msg=t=>{ $("shMsg").textContent=t; };
   const txt=$("shTxt").value.replace(/\s/g,""), from=$("shFrom").value;
