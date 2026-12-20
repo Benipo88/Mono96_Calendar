@@ -404,7 +404,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.13.3</div>
+  <div class="ver">v1.13.4</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1404,9 +1404,15 @@ function sbRow(id){
   return null;
 }
 const sbErr=e=>e&&e.code==="42501"?"家族の名簿に登録されていないため、保存できません":"Supabaseに接続できませんでした\n（"+((e&&e.message)||e)+"）";
+// 同期のエラーは、カレンダーの画面（上の帯）に出す。直るまで消さない
+let sbErrOn=false;
+function sbErrShow(t){
+  if(t){ sbErrOn=true; gStatus(t); }
+  else if(sbErrOn){ sbErrOn=false; gStatus(""); }
+}
 async function sbSync(){
   if(!sb||!sbUser||!S.migrated) return false;
-  if(!navigator.onLine){ sbMsg("電波がありません。つながったら送ります"); return false; }
+  if(!navigator.onLine){ sbErrShow("電波がありません。つながったら送ります"); return false; }
   if(sbBusy){ sbAgain=true; return false; }
   sbBusy=true; let ok=false;
   try{
@@ -1446,8 +1452,8 @@ async function sbSync(){
         else ni[id]={date:r.start_date,plan:r.title||"",memo:r.memo||"",yearly:!!r.yearly}; }
       items=ni; ranges=nr; S.shared=sh; S.who=wh; famI=fi; famR=fr; famWho=fw; famSh=fs; gRebuild(); S.last=Date.now(); lsWrite(); sSave(); render();
     }
-    sbMsg(""); ok=true; // うまくいった時は何も出さない（前のエラー表示は消す）
-  }catch(e){ sbMsg(sbErr(e)); gStatus(sbErr(e),6); }
+    sbErrShow(""); ok=true; // うまくいった時は何も出さない（前のエラー表示は消す）
+  }catch(e){ sbErrShow(sbErr(e)); }
   finally{
     sbBusy=false;
     if(sbAgain){ sbAgain=false; clearTimeout(sbTimer); sbTimer=setTimeout(sbSync,3000); }
@@ -1534,7 +1540,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
       if(sbUser&&sbUser.id!==was) setTimeout(()=>{ if(!S.migrated) sbMigOpen(); else sbSync(); },0);
     });
   };
-  sc.onerror=()=>sbMsg("Supabaseの部品を読みこめませんでした。電波を確かめてください");
+  sc.onerror=()=>sbErrShow("Supabaseの部品を読みこめませんでした。電波を確かめてください");
   document.head.appendChild(sc);
 })();
 
