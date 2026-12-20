@@ -339,7 +339,7 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
 .who{position:absolute;top:25px;left:50%;transform:translateX(-50%);font-family:var(--display);font-stretch:75%;font-weight:800;font-size:9px;line-height:11px;letter-spacing:.04em;padding:0 3px;border-radius:4px;white-space:nowrap;color:var(--ink);background:linear-gradient(145deg,var(--btn1),var(--btn2));border:1px solid var(--bd);box-shadow:1px 1px 2px var(--sh),-1px -1px 2px var(--hi)}
 .cell.rowr .who{top:32px}
 .cell.today .who{z-index:1}
-.bar .bw{top:50%;left:3px;transform:translateY(-50%);background:var(--rline);color:var(--paper);border-color:var(--rline);box-shadow:none} /* 期間の予定：初日の札は、濃いグレーで帯の左はし */
+.bar .bw{top:50%;left:3px;transform:translateY(-50%);background:var(--rfill);color:var(--ink);border-color:var(--rfill);box-shadow:none} /* 期間の予定：初日の札は、帯と同じ明るいグレーで帯の左はし */
 .cell.rowr .bar .bw{top:50%}
 .cell.rsbw.rowr>.who,.cell.rsbw.rowr>.mks,.cell.rsbw>.who,.cell.rsbw>.mks{left:auto;right:3px;transform:none;top:31px} /* 期間の札と同じ高さに */ /* 期間の札と重ならないよう、1日の予定の札は右に寄せる */
 .drow .mk .w{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:10px;line-height:14px;padding:0 3px;border-radius:4px;color:var(--ink);background:linear-gradient(145deg,var(--btn1),var(--btn2));border:1px solid var(--bd);box-shadow:1px 1px 2px var(--sh),-1px -1px 2px var(--hi);white-space:nowrap}
@@ -439,7 +439,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.18.2</div>
+  <div class="ver">v1.18.3</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
