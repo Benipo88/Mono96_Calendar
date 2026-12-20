@@ -419,7 +419,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
 <div class="wrap">
   <header class="top">
     <div class="ynav">
-    <button type="button" class="jump" id="jumpBtn" aria-haspopup="dialog" aria-label="年月の設定をひらく"><span class="h2" id="yr">2026</span><span class="caret">▾</span></button>
+    <button type="button" class="jump" id="jumpBtn" aria-haspopup="dialog" aria-label="年月の設定を開く"><span class="h2" id="yr">2026</span><span class="caret">▾</span></button>
       <input type="hidden" id="jumpTo"></div>
     <div class="qnav">
       <button type="button" class="mebadge" id="meBadge" hidden aria-haspopup="menu" aria-expanded="false" aria-label="アカウントのメニュー"></button>
@@ -452,7 +452,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
     <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
   </section>
   <section class="sec"><div class="sttl">勤務の取込</div>
-    <div class="shrow shfrom"><span>開始日</span><label class="sh-dpick"><span class="sh-date" id="shFromTxt"></span><input type="date" id="shFrom" aria-label="開始日をえらぶ"></label><span class="sh-dow" id="shFromDow"></span></div>
+    <div class="shrow shfrom"><span>開始日</span><label class="sh-dpick"><span class="sh-date" id="shFromTxt"></span><input type="date" id="shFrom" aria-label="開始日を選ぶ"></label><span class="sh-dow" id="shFromDow"></span></div>
     <div class="shrow"><input type="text" id="shTxt" placeholder="遅遅早休早早" aria-label="Pさんの勤務（遅・早・休）" autocomplete="off"><button type="button" id="shGo" class="ib" aria-label="取込"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg></button><button type="button" id="shDel" class="ib" aria-label="取込んだ勤務を削除"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>
     <div class="msg" id="shMsg" style="white-space:pre-line"></div>
   </section>
@@ -463,13 +463,13 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
     <div class="setrow"><div class="themes" role="group" aria-label="テーマ">
         <button type="button" class="sw w" id="thW" aria-label="白のテーマ"></button>
         <button type="button" class="sw b" id="thB" aria-label="黒のテーマ"></button>
-      <label class="sw ph" id="phPick" for="phFile" aria-label="写真をえらぶ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" id="phFile" accept="image/*" class="fpick"></label>
-      <button type="button" class="ib sm2" id="phDel" aria-label="写真をけす" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <label class="sw ph" id="phPick" for="phFile" aria-label="写真を選ぶ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" id="phFile" accept="image/*" class="fpick"></label>
+      <button type="button" class="ib sm2" id="phDel" aria-label="写真を消す" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div></div>
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.23.1</div>
+  <div class="ver">v1.23.2</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -483,20 +483,20 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
 <div class="sheet" id="findSheet" role="dialog" aria-modal="true" aria-labelledby="findTitle">
   <div class="sh-top"><div class="sh-date" id="findTitle" style="font-size:20px">検索</div><span style="flex:1"></span><button type="button" class="ib" id="findClose" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="fbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
-    <input type="text" id="fq" aria-label="さがすことば" enterkeyhint="search" autocomplete="off"></div>
+    <input type="text" id="fq" aria-label="探す言葉" enterkeyhint="search" autocomplete="off"></div>
   <div class="fcount" id="fcount"></div>
   <div id="fres"></div>
 </div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shDate">
   <div class="sh-top">
     <button type="button" id="dPrev" class="ib" aria-label="前の日"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="sh-head"><label class="sh-dpick"><span class="sh-date" id="shDate"></span><input type="date" id="inDay" aria-label="日づけをかえる" disabled></label><span class="sh-dow" id="shDow"></span></div>
+    <div class="sh-head"><label class="sh-dpick"><span class="sh-date" id="shDate"></span><input type="date" id="inDay" aria-label="日付を変える" disabled></label><span class="sh-dow" id="shDow"></span></div>
     <button type="button" id="dNext" class="ib" aria-label="次の日"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <div class="sh-head sh-rest"><span class="sh-tail"><span class="sh-hol" id="shHol"></span><span class="sh-dow" id="shOld"></span></span></div>
     <button type="button" id="pAdd" class="ib" hidden aria-label="予定を追加"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <button type="button" id="clear" class="ib" aria-label="この予定を削除"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
     <button type="button" id="lAdd" class="ib" aria-label="予定を追加"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button type="button" id="lDel" class="ib" aria-label="えらんだ予定を削除" hidden disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
+    <button type="button" id="lDel" class="ib" aria-label="選んだ予定を削除" hidden disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
     <button class="ib close" id="close" type="button" aria-label="キャンセル"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="msg" id="msg" role="status"></div>
@@ -538,7 +538,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
 </div>
 <div class="rp" id="rp" hidden role="dialog" aria-modal="true" aria-labelledby="rpSel">
   <div class="rp-box">
-    <div class="rp-top"><span class="rp-sel" id="rpSel"></span><button type="button" class="ib" id="rpX" aria-label="とじる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="rp-top"><span class="rp-sel" id="rpSel"></span><button type="button" class="ib" id="rpX" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="rp-hint" id="rpHint"></div>
     <div class="rp-dow"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
     <div class="rp-list" id="rpList"></div>
@@ -824,7 +824,7 @@ function dayPickOn(){ const on=(view==="edit"&&mode==="day"&&!dayRo)||(view==="l
   if(!on&&cur){ $("inDay").value=cur; shHead(cur); } }
 $("inDay").addEventListener("change",()=>{ const v=$("inDay").value||cur; if(!$("inDay").value) $("inDay").value=cur; shHead(v);
   if(view==="list"){ askMoveTo(v); return; }
-  $("msg").textContent=v!==cur?`${Number(v.slice(5,7))}/${Number(v.slice(8,10))} にうつします。外をタップしてほぞん`:""; });
+  $("msg").textContent=v!==cur?`${Number(v.slice(5,7))}/${Number(v.slice(8,10))} に移します。外をタップして保存`:""; });
 function showPage(){
   const total=pages.length, isNew=pi>=total;
   $("pNum").textContent=isNew?`${total+1} / ${total+1}`:`${pi+1} / ${total}`;
@@ -856,7 +856,7 @@ function showDates(){ const f=v=>v?`${Number(v.slice(5,7))}/${Number(v.slice(8,1
 ["inFrom","inTo"].forEach(id=>{ $(id).addEventListener("input",showDates); $(id).addEventListener("change",showDates); });
 // ── 期間えらびカレンダー：長おし→なぞって期間をえらぶ（タップ2回でもえらべる）
 (()=>{
-  const rp=$("rp"), list=$("rpList"), HINT="長おしして、なぞるとえらべます（タップ2回でもOK）";
+  const rp=$("rp"), list=$("rpList"), HINT="長押しして、なぞると選べます（タップ2回でもOK）";
   let a=null, b=null, cells=[], drag=false, lpT=null, sx=0, sy=0, lx=0, ly=0, tap1=null, raf=0, mDown=null, noClick=false;
   const md=v=>`${Number(v.slice(5,7))}/${Number(v.slice(8,10))}`;
   const lohi=()=>a<=b?[a,b]:[b,a];
@@ -967,7 +967,7 @@ function showList(){
     if(p.kind==="item") onLong(b,()=>startCopy(IT(p.id)));
     const w=document.createElement("div"); w.className="lrow";
     { const c=document.createElement("label"); c.className="ck";
-      c.innerHTML=`<input type="checkbox" aria-label="${esc(nm)}をえらぶ">${CK}`;
+      c.innerHTML=`<input type="checkbox" aria-label="${esc(nm)}を選ぶ">${CK}`;
       c.querySelector("input").addEventListener("change",e=>{ e.target.checked?sel.add(i):sel.delete(i); $("lDel").disabled=!sel.size; $("askDel").hidden=true; mvCancel(); dayPickOn(); });
       w.appendChild(c); }
     w.appendChild(b); box.appendChild(w);
@@ -1000,7 +1000,7 @@ $("mYear").addEventListener("click",()=>{setMode("year");$("msg").textContent=""
 // 新しい予定に「誕生日」と書いたら、自動で「毎年」にする（1日にもどすこともできる）
 let autoYear=false;
 const autoChk=()=>{ if(autoYear||pi<pages.length||mode!=="day") return;
-  if(/誕生日/.test($("inPlan").value+$("inMemo").value)){ autoYear=true; setMode("year"); $("msg").textContent="毎年くりかえす予定にしました"; } };
+  if(/誕生日/.test($("inPlan").value+$("inMemo").value)){ autoYear=true; setMode("year"); $("msg").textContent="毎年繰り返す予定にしました"; } };
 $("inPlan").addEventListener("input",autoChk); $("inMemo").addEventListener("input",autoChk); // メモに書いても「毎年」にする
 
 // コピー登録：予定を長おし or 📋ボタン → 入れたい日をタップ → 直す画面
@@ -1027,7 +1027,7 @@ function pasteTo(s){ if(!copyOn) return; const v=copyOn; endCopy();
 function cellLong(s){ if(copyOn) return;
   const its=itemsOn(s);
   if(its.length===1) startCopy(its[0][1]);
-  else if(its.length>1){ openSheet(s); $("msg").textContent="コピーしたい予定を、長おししてください"; }
+  else if(its.length>1){ openSheet(s); $("msg").textContent="コピーしたい予定を、長押ししてください"; }
 }
 $("pCopy").addEventListener("click",()=>guarded(async()=>{
   if(pi>=pages.length||pages[pi].kind!=="item") return;
@@ -1079,7 +1079,7 @@ $("dPrev").addEventListener("click",()=>guarded(async()=>{ if(await commit()){ i
 $("dNext").addEventListener("click",()=>guarded(async()=>{ if(await commit()){ if(jumpMoved()) return; shiftDay(1); } }));
 // 日づけをうつしたら、うつした先の日の一覧を出す
 function jumpMoved(){ if(!movedTo) return false; const s2=movedTo; movedTo=null;
-  goDay(s2); $("msg").textContent=`${Number(s2.slice(5,7))}/${Number(s2.slice(8,10))} にうつしました`; return true; }
+  goDay(s2); $("msg").textContent=`${Number(s2.slice(5,7))}/${Number(s2.slice(8,10))} に移しました`; return true; }
 // ×：いまのページの予定を削除
 $("clear").addEventListener("click",()=>guarded(async()=>{
   if(pi>=pages.length){ buildPages(); showList(); return; } // 新規：書いた字をすてて一覧へ
@@ -1126,7 +1126,7 @@ $("askYes").addEventListener("click",()=>guarded(async()=>{
 let mvTo=null, mvList=[];
 const canMove=p=>p&&p.kind==="item"&&!isG(p.id)&&items[p.id]&&!items[p.id].yearly; // 1日の予定だけ
 $("inDay").closest("label").addEventListener("click",()=>{
-  if(view==="list"&&!sel.size&&pages.length>1) $("msg").textContent="移動したい予定に☑をつけてから、日づけをタップしてください"; });
+  if(view==="list"&&!sel.size&&pages.length>1) $("msg").textContent="移動したい予定に☑を付けてから、日付をタップしてください"; });
 function askMoveTo(v){
   if(v===cur){ mvCancel(); return; }
   mvList=sel.size?[...sel]:(pages.length===1?[0]:[]); if(!mvList.length){ mvCancel(); return; }
@@ -1706,7 +1706,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
       if(sbUser&&sbUser.id!==was) setTimeout(()=>{ if(!S.migrated) sbMigOpen(); else sbSync(); },0);
     });
   };
-  sc.onerror=()=>sbErrShow("Supabaseの部品を読みこめませんでした。電波を確かめてください");
+  sc.onerror=()=>sbErrShow("Supabaseの部品を読み込めませんでした。電波を確かめてください");
   document.head.appendChild(sc);
 })();
 
@@ -1736,7 +1736,7 @@ $("nOn").addEventListener("change",async e=>{
   const on=e.target.checked; $("nOn").disabled=true;
   try{
     if(on){
-      if(!sb||!sbUser) throw new Error("先に「家族とつなぐ」でログインしてください");
+      if(!sb||!sbUser) throw new Error("先に設定画面でログインしてください");
       if(!navigator.onLine) throw new Error("電波があるときに、もう一度オンにしてください");
       if(!swReg) swReg=await navigator.serviceWorker.register("sw.js");
       await navigator.serviceWorker.ready;
@@ -1791,7 +1791,7 @@ async function famDel(id){
 async function famCommit(p){
   if(!sb||!sbUser||!navigator.onLine){ $("msg").textContent="家族の予定は、電波があるときに直せます"; return false; }
   const plan=$("inPlan").value.trim(), memo=$("inMemo").value.trim();
-  if((mode==="range")!==(p.kind==="range")){ $("msg").textContent="家族の予定は、1日と期間を切りかえられません"; return false; }
+  if((mode==="range")!==(p.kind==="range")){ $("msg").textContent="家族の予定は、1日と期間を切り替えられません"; return false; }
   if(!plan){ $("msg").textContent="予定を入力してください"; return false; }
   if(!famSh[p.id]&&!whoV.includes("★")&&!whoV.includes(myInitial)){ $("msg").textContent=`自分の札（${myInitial}）を外すと保存できません`; return false; }
   let upd;
