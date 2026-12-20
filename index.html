@@ -448,7 +448,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.20.0</div>
+  <div class="ver">v1.20.1</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -926,7 +926,7 @@ function showList(){
     const b=document.createElement("button"); b.type="button"; b.className="drow";
     let mk, nm, pd="";
     if(p.kind==="item"){ const v=IT(p.id); const bd=/誕生日/.test((v.plan||"")+(v.memo||""));
-      const wl=whoOf([p.id]); mk=bd?'<span class="h">♥</span>':wl?`<span class="w">${esc(wl)}</span>`:'<span class="d"></span>'; nm=v.plan||(v.memo||"").split("\n")[0]||"（名前なし）"; }
+      const wl=whoOf([p.id]); const bl=bd?bdLetters([p.id]):""; mk=bd?(bl?`<span class="w">♥${esc(bl)}</span>`:'<span class="h">♥</span>'):wl?`<span class="w">${esc(wl)}</span>`:'<span class="d"></span>'; nm=v.plan||(v.memo||"").split("\n")[0]||"（名前なし）"; }
     else { const r=RG(p.id); const wl=whoOf([p.id]); mk=wl?`<span class="w">${esc(wl)}</span>`:'<span class="r"></span>'; nm=r.title||"（名前なし）"; pd=`${md(r.from)}〜${md(r.to)}`; }
     b.innerHTML=`<span class="mk">${mk}</span><span class="nm">${esc(nm)}</span>${pd?`<span class="pd">${pd}</span>`:""}<span class="go">›</span>`;
     b.addEventListener("click",()=>{ if(b.dataset.lp){delete b.dataset.lp;return;} showEdit(i); });
@@ -1217,7 +1217,7 @@ function doFind(){
     const wrap=document.createElement("div"); wrap.className="flist"; wrap.style.minHeight="0"; box.appendChild(wrap);
     list.forEach(r=>{
       const b=document.createElement("button"); b.type="button"; b.className="drow";
-      const mk=r.kind==="hol"?'<span class="hb">祝</span>':r.kind==="range"?'<span class="r"></span>':r.bd?'<span class="h">♥</span>':'<span class="d"></span>';
+      const mk=r.kind==="hol"?'<span class="hb">祝</span>':r.kind==="range"?'<span class="r"></span>':r.bd?(bdLetters([r.id])?`<span class="w">♥${esc(bdLetters([r.id]))}</span>`:'<span class="h">♥</span>'):'<span class="d"></span>'; // 誕生日は♥＋頭文字
       const dt=r.kind==="range"?`${ymdS(r.date)}〜${md(r.to)}`:ymdS(r.date);
       b.innerHTML=`<span class="mk">${mk}</span><span class="tx"><span class="nm">${hiTxt(r.name,q)}</span>${r.memo?`<span class="sn">${hiTxt(r.memo,q)}</span>`:""}</span><span class="fd">${dt}</span><span class="go">›</span>`;
       b.addEventListener("click",()=>goFound(r));
