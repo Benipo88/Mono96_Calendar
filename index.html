@@ -26,6 +26,20 @@ header.top{display:flex;align-items:flex-start;justify-content:space-between;pad
 .jump{position:relative;display:inline-flex;align-items:flex-end;gap:4px;cursor:pointer;margin:0;letter-spacing:0;color:var(--ink)}
 .jump .caret{font-size:14px;line-height:1;padding-bottom:6px;color:var(--wk)}
 .jump input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+button.jump{background:none;border:0;padding:0;font:inherit;-webkit-tap-highlight-color:transparent}
+/* 年月の設定（専用の画面） */
+.ympick{position:fixed;inset:0;z-index:120;background:var(--veil);display:flex;align-items:center;justify-content:center;padding:16px}
+.ympick[hidden]{display:none}
+.ym-box{width:100%;max-width:340px;background:var(--sheet);border:1px solid var(--bd);border-radius:18px;padding:14px 16px 18px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.ym-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ym-ttl{font-weight:900;font-size:18px;color:var(--ink)}
+.ym-yr{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
+.ym-yr span{font-family:var(--display);font-weight:900;font-size:22px;color:var(--ink)}
+.ym-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ym-m{height:48px;border-radius:10px;font:inherit;font-family:var(--display);font-weight:900;font-size:18px;color:var(--ink);background:linear-gradient(145deg,var(--btn1),var(--btn2));border:1px solid var(--bd);box-shadow:2px 2px 5px var(--sh),-2px -2px 4px var(--hi);cursor:pointer}
+.ym-m small{font-size:11px;font-weight:700;margin-left:1px}
+.ym-m.now{outline:2px solid var(--ink);outline-offset:-4px} /* 今月 */
+.ym-m.on{background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:none} /* 今、真ん中に出している月 */
 .qnav{display:flex;gap:8px;align-items:center;position:relative}
 /* ログイン中のID：カレンダー右上の凹んだ札 */
 .mebadge{display:grid;place-items:center;min-width:38px;height:36px;padding:0 8px;box-sizing:border-box;border-radius:6px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);font:inherit;font-weight:800;font-size:15px;cursor:pointer} /* 濃い色の札 */
@@ -403,8 +417,8 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
 <div class="wrap">
   <header class="top">
     <div class="ynav">
-    <label class="jump" for="jumpTo"><span class="h2" id="yr">2026</span><span class="caret">▾</span>
-      <input type="month" id="jumpTo" aria-label="はじめの月をえらぶ"></label></div>
+    <button type="button" class="jump" id="jumpBtn" aria-haspopup="dialog" aria-label="年月の設定をひらく"><span class="h2" id="yr">2026</span><span class="caret">▾</span></button>
+      <input type="hidden" id="jumpTo"></div>
     <div class="qnav">
       <button type="button" class="mebadge" id="meBadge" hidden aria-haspopup="menu" aria-expanded="false" aria-label="アカウントのメニュー"></button>
       <div class="memenu" id="meMenu" role="menu" hidden><!-- 右上の札をタップすると出るメニュー -->
@@ -453,7 +467,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.22.2</div>
+  <div class="ver">v1.23.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -537,6 +551,13 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
     <div class="sbrow"><button type="button" id="lsGo" class="save">ログイン</button></div>
     <div class="msg" id="lsMsg" style="white-space:pre-line"></div>
     <button type="button" class="ls-later" id="lsLater">あとから設定画面で</button>
+  </div>
+</div>
+<div class="ympick" id="ymPick" role="dialog" aria-modal="true" aria-labelledby="ymTitle" hidden><!-- 年月の設定（MONO96専用） -->
+  <div class="ym-box">
+    <div class="ym-top"><div class="ym-ttl" id="ymTitle">年月の設定</div><button type="button" class="ib" id="ymClose" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="ym-yr"><button type="button" class="ib" id="ymPrev" aria-label="前の年"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><span id="ymY">2026年</span><button type="button" class="ib" id="ymNext" aria-label="次の年"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
+    <div class="ym-grid" id="ymGrid"></div>
   </div>
 </div>
 <script>
@@ -1024,7 +1045,23 @@ function shiftQ(n){ let m=qM+3*n, y=qY; while(m<1){m+=12;y--;} while(m>12){m-=12
   },{passive:true});
   el.addEventListener("touchcancel",()=>{on=false;},{passive:true});
 })();
-$("jumpTo").addEventListener("change",e=>{ const v=e.target.value; if(!/^\d{4}-\d\d$/.test(v)) return; setMid(Number(v.slice(0,4)), Number(v.slice(5,7))); render(); });
+// ===== 年月の設定（MONO96専用の画面）：年を‹›で切りかえて、月を押すと、その月を真ん中に表示 =====
+let ymY=0;
+function ymCur(){ const v=$("jumpTo").value; return /^\d{4}-\d\d$/.test(v)?[Number(v.slice(0,4)),Number(v.slice(5,7))]:[Number(TODAY.slice(0,4)),Number(TODAY.slice(5,7))]; }
+function ymPaint(){ const [cy,cm]=ymCur(), ty=Number(TODAY.slice(0,4)), tm=Number(TODAY.slice(5,7));
+  $("ymY").textContent=`${ymY}年`;
+  $("ymGrid").innerHTML=Array.from({length:12},(_,i)=>{ const m=i+1; let c="ym-m"; if(ymY===cy&&m===cm) c+=" on"; if(ymY===ty&&m===tm) c+=" now";
+    return `<button type="button" class="${c}" data-m="${m}" aria-label="${ymY}年${m}月">${m}<small>月</small></button>`; }).join(""); }
+function ymOpen(){ ymY=ymCur()[0]; ymPaint(); $("ymPick").hidden=false; }
+function ymClose(){ $("ymPick").hidden=true; }
+$("jumpBtn").addEventListener("click",ymOpen);
+$("ymClose").addEventListener("click",ymClose);
+$("ymPrev").addEventListener("click",()=>{ ymY--; ymPaint(); });
+$("ymNext").addEventListener("click",()=>{ ymY++; ymPaint(); });
+$("ymPick").addEventListener("click",e=>{ if(e.target.id==="ymPick") ymClose(); }); // 外をタップしたら閉じる
+$("ymGrid").addEventListener("click",e=>{ const b=e.target.closest("button[data-m]"); if(!b) return;
+  setMid(ymY,Number(b.dataset.m)); render(); ymClose(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("ymPick").hidden) ymClose(); });
 // 日づけをめくる（いまのページを保存してから）
 function shiftDay(n){
   const d=toDate(cur); d.setUTCDate(d.getUTCDate()+n);
