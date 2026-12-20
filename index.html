@@ -448,7 +448,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.20.1</div>
+  <div class="ver">v1.20.2</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -926,8 +926,8 @@ function showList(){
     const b=document.createElement("button"); b.type="button"; b.className="drow";
     let mk, nm, pd="";
     if(p.kind==="item"){ const v=IT(p.id); const bd=/誕生日/.test((v.plan||"")+(v.memo||""));
-      const wl=whoOf([p.id]); const bl=bd?bdLetters([p.id]):""; mk=bd?(bl?`<span class="w">♥${esc(bl)}</span>`:'<span class="h">♥</span>'):wl?`<span class="w">${esc(wl)}</span>`:'<span class="d"></span>'; nm=v.plan||(v.memo||"").split("\n")[0]||"（名前なし）"; }
-    else { const r=RG(p.id); const wl=whoOf([p.id]); mk=wl?`<span class="w">${esc(wl)}</span>`:'<span class="r"></span>'; nm=r.title||"（名前なし）"; pd=`${md(r.from)}〜${md(r.to)}`; }
+      const wl=whoOf([p.id]); const bl=bd?bdLetters([p.id]):""; mk=bd?(bl?`<span class="w">♥${esc(bl)}</span>`:'<span class="h">♥</span>'):wl?`<span class="w">${esc(wl)}</span>`:'<span class="d"></span>'; nm=dispT(v.plan)||(v.memo||"").split("\n")[0]||"（名前なし）"; }
+    else { const r=RG(p.id); const wl=whoOf([p.id]); mk=wl?`<span class="w">${esc(wl)}</span>`:'<span class="r"></span>'; nm=dispT(r.title)||"（名前なし）"; pd=`${md(r.from)}〜${md(r.to)}`; }
     b.innerHTML=`<span class="mk">${mk}</span><span class="nm">${esc(nm)}</span>${pd?`<span class="pd">${pd}</span>`:""}<span class="go">›</span>`;
     b.addEventListener("click",()=>{ if(b.dataset.lp){delete b.dataset.lp;return;} showEdit(i); });
     if(p.kind==="item") onLong(b,()=>startCopy(IT(p.id)));
@@ -1192,6 +1192,8 @@ function snip(t,q){ // メモの中の、見つかったあたりだけ出す
   const one=String(t).replace(/\s+/g," "); const j=kana(one).indexOf(q);
   if(j<0) return ""; const a=Math.max(0,j-8); return (a?"…":"")+one.slice(a,a+40);
 }
+// 予定の名前の頭に付いている頭文字（例：「K 誕生日」の「K 」）は、表示だけ隠す（保存されている名前はそのまま）
+function dispT(t){ t=String(t||""); const x=t.replace(/^[PRSKM★]{1,5}[ 　]+(?=\S)/,""); return x; }
 function doFind(){
   const q=kana($("fq").value.trim()); const box=$("fres"); box.innerHTML="";
   if(!q){ $("fcount").textContent=""; return; }
@@ -1199,12 +1201,12 @@ function doFind(){
   for(const [id,v] of Object.entries(items).concat(Object.entries(gItems))){
     const p=v.plan||"", m=v.memo||"";
     if(!kana(p).includes(q)&&!kana(m).includes(q)) continue;
-    res.push({kind:"item",id,date:nextOcc(v),name:p||m.split("\n")[0]||"（名前なし）",memo:kana(p).includes(q)?"":snip(m,q),bd:/誕生日/.test(p+m)});
+    res.push({kind:"item",id,date:nextOcc(v),name:dispT(p)||m.split("\n")[0]||"（名前なし）",memo:kana(p).includes(q)?"":snip(m,q),bd:/誕生日/.test(p+m)});
   }
   for(const [id,r] of Object.entries(ranges).concat(Object.entries(gRanges))){
     const t=r.title||"", m=r.memo||"";
     if(!kana(t).includes(q)&&!kana(m).includes(q)) continue;
-    res.push({kind:"range",id,date:r.from,to:r.to,name:t||"（名前なし）",memo:kana(t).includes(q)?"":snip(m,q)});
+    res.push({kind:"range",id,date:r.from,to:r.to,name:dispT(t)||"（名前なし）",memo:kana(t).includes(q)?"":snip(m,q)});
   }
   // 祝日は 去年〜3年先 の中からさがす（毎年あるので、出すぎないように）
   const y0=Number(TODAY.slice(0,4));
