@@ -132,6 +132,11 @@ section.month+section.month .mhead{top:20px}
 .cake.sm .hh{width:15px;height:14px}
 .cake.sm .hh b{font-size:7px;margin-top:1px}
 .cell.today .cake .hh b{color:var(--ink)}
+/* 誕生日とほかの予定がある日：♥と札を横に並べる */
+.mks{align-items:center}
+.mks .cake{position:static;display:inline-flex;align-items:center;font-size:11px;line-height:13px}
+.mks .cake .hh{width:16px;height:14px}
+.mks .cake .hh b{font-size:7px;margin-top:1px}
 .moon{font-size:10px;line-height:1}
 .tag{font-size:9px;color:var(--sub);line-height:1.2;text-align:center;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px}
 .has{position:absolute;top:28px;left:50%;margin-left:-2.5px;width:5px;height:5px;border-radius:50%;background:var(--ink)}
@@ -448,7 +453,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.20.2</div>
+  <div class="ver">v1.20.3</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -744,19 +749,24 @@ function render(){
       const hasMark=its.length>0;
       if(hasMark&&(HOLOF(s)||s===TODAY)) b.classList.add("busy");
       if(hasMark&&rs.length) b.classList.add("inrs");
-      if(hasMark){const bd=its.some(([id,v])=>/誕生日/.test((v.plan||"")+(v.memo||"")));
+      if(hasMark){
+  const isBd=([id,v])=>/誕生日/.test((v.plan||"")+(v.memo||""));
   const shf=its.filter(([id,v])=>isShift(v)).map(([id,v])=>v.plan).join(""), rest=its.filter(([id,v])=>!isShift(v)); // 勤務は別の札
-  const wl=whoOf(rest.map(([id])=>id));
-  if(shf){ const box=document.createElement("span"); box.className="mks";
-    const c1=document.createElement("span"); c1.className="who shf"; c1.textContent=shf; box.appendChild(c1);
-    if(bd||wl||rest.length){ const c2=document.createElement("span"); c2.className="who"; c2.textContent=bd?"♥":(wl||"・"); box.appendChild(c2); }
+  const bds=rest.filter(isBd), oth=rest.filter(x=>!isBd(x)), bd=bds.length>0; // 誕生日と、それ以外の予定
+  const wl=whoOf(oth.map(([id])=>id));
+  // 誕生日の♥：選んだ人の頭文字を♥の中に入れる（2人以上なら♥を並べる。選んでいなければ♥だけ）
+  const heartEl=()=>{ const h=document.createElement("span"); h.className="cake"; const bl=bdLetters(bds.map(([id])=>id));
+    if(bl){ h.classList.add("hl"); if(bl.length>=3) h.classList.add("sm"); h.innerHTML=[...bl].map(c=>`<span class="hh">${HEART}<b>${c}</b></span>`).join(""); }
+    else h.textContent="♥"; return h; };
+  if(!shf&&bd&&!oth.length){ b.appendChild(heartEl()); } // 誕生日だけの日
+  else if(!shf&&!bd){ const dot=document.createElement("span"); dot.className=wl?"who":"has"; if(wl) dot.textContent=wl; b.appendChild(dot); } // ふつうの予定だけの日
+  else { // 勤務・誕生日・ほかの予定がまざる日は、横に並べる
+    const box=document.createElement("span"); box.className="mks";
+    if(shf){ const c1=document.createElement("span"); c1.className="who shf"; c1.textContent=shf; box.appendChild(c1); }
+    if(bd) box.appendChild(heartEl());
+    if(oth.length){ const c2=document.createElement("span"); c2.className="who"; c2.textContent=wl||"・"; box.appendChild(c2); }
     b.appendChild(box);
-  } else {const dot=document.createElement("span");dot.className=bd?"cake":wl?"who":"has";
-    if(bd){ // 誕生日：選んだ人の頭文字を♥の中に入れる（2人以上なら♥を並べる。選んでいなければ♥だけ）
-      const bl=bdLetters(its.filter(([id,v])=>/誕生日/.test((v.plan||"")+(v.memo||""))).map(([id])=>id));
-      if(bl){ dot.classList.add("hl"); if(bl.length>=3) dot.classList.add("sm"); dot.innerHTML=[...bl].map(c=>`<span class="hh">${HEART}<b>${c}</b></span>`).join(""); }
-      else dot.textContent="♥"; }
-    else if(wl)dot.textContent=wl;b.appendChild(dot);}}
+  }}
       b.setAttribute("aria-label",`${m}月${d}日 ${DOW[wd]}曜日 ${inf.tags.map(t=>t.t).join(" ")} 予定${its.length+rs.length}件`);
       b.addEventListener("click",()=>{ if(b.dataset.lp){delete b.dataset.lp;return;} copyOn?pasteTo(s):openSheet(s); });
       onLong(b,()=>cellLong(s));
