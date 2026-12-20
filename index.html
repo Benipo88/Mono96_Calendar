@@ -292,24 +292,16 @@ label.sw.ph{margin:0;overflow:hidden}
 .dbox input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0;min-height:0}
 /* 期間えらびカレンダー：長おししてなぞると期間をえらべる */
 .dbox input[type=date]{pointer-events:none}
-.rp{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;justify-content:flex-end;background:var(--veil)}
-.rp[hidden]{display:none}
-.rp-box{width:100%;max-width:560px;height:80vh;margin:0 auto;display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--bd);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 16px var(--sh),0 -1px 3px var(--sh2);padding:14px 12px calc(8px + env(safe-area-inset-bottom,0px))}
-.rp-top{display:flex;align-items:center;gap:8px;padding:0 4px}
-.rp-sel{flex:1;font-family:var(--display);font-stretch:75%;font-weight:900;font-size:26px;line-height:1.1;letter-spacing:-.01em}
-.rp-hint{font-size:12px;color:var(--sub);padding:2px 4px 8px}
-.rp-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:11px;color:var(--sub);text-align:center;border-bottom:2px solid var(--ink);padding-bottom:4px}
-.rp-list{flex:1;overflow-y:auto;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
-.rp-mh{font-family:var(--display);font-stretch:68%;font-weight:900;font-size:20px;padding:12px 6px 2px}
-.rp-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px}
-.rp-d{position:relative;height:40px;display:grid;place-items:center;font-family:var(--display);font-stretch:75%;font-weight:800;font-size:17px;cursor:pointer}
+.rp-sel{text-align:center;font-family:var(--display);font-stretch:75%;font-weight:900;font-size:20px;line-height:1.1;margin:-4px 0 12px;min-height:22px} /* 期間えらび：今の期間 */
+.rp-grid{column-gap:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.rp-d{display:grid;place-items:center;height:38px;font-family:var(--display);font-weight:800;font-size:16px;color:var(--ink);cursor:pointer}
 .rp-d.wk{color:var(--wk)}
-.rp-d.hol span{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper)}
-.rp-d.today span{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
-.rp-d.in{background:var(--rfill)}
+.rp-d.hol{text-decoration:underline;text-underline-offset:3px} /* 祝日 */
+.rp-d.now{outline:2px solid var(--ink);outline-offset:-3px;border-radius:8px} /* 今日 */
+.rp-d.in{background:var(--rfill);border-radius:0}
 .rp-d.s{border-radius:8px 0 0 8px}.rp-d.e{border-radius:0 8px 8px 0}.rp-d.s.e{border-radius:8px}
-.rp-d.s,.rp-d.e{background:var(--ink);color:var(--paper)}
-.rp-d.s.hol span,.rp-d.e.hol span{background:var(--paper);color:var(--ink)}
+.rp-d.s,.rp-d.e{background:var(--ink);color:var(--paper);outline:0}
+.rp-flip{background:var(--rfill)!important} /* なぞり中、めくる場所に指がある */
 #inPlan{margin-bottom:8px}
 textarea{min-height:72px}
 @media (prefers-reduced-motion:reduce){.sheet,.veil{transition:none}}
@@ -479,7 +471,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.24.0</div>
+  <div class="ver">v1.25.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -546,12 +538,12 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <textarea id="inMemo" aria-label="メモ"></textarea>
   </div>
 </div>
-<div class="rp" id="rp" hidden role="dialog" aria-modal="true" aria-labelledby="rpSel">
-  <div class="rp-box">
-    <div class="rp-top"><span class="rp-sel" id="rpSel"></span><button type="button" class="ib" id="rpX" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="rp-hint" id="rpHint"></div>
-    <div class="rp-dow"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
-    <div class="rp-list" id="rpList"></div>
+<div class="ympick" id="rp" hidden role="dialog" aria-modal="true" aria-label="期間の設定"><!-- 期間の設定（MONO96専用）：日付の設定と同じ形 -->
+  <div class="ym-box">
+    <div class="ym-yr"><button type="button" class="ib" id="rpPrev" aria-label="前の月"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><span id="rpT">2026年12月</span><button type="button" class="ib" id="rpNext" aria-label="次の月"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><button type="button" class="ib" id="rpX" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="rp-sel" id="rpSel"></div>
+    <div class="dp-w"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+    <div class="dp-grid rp-grid" id="rpList"></div>
   </div>
 </div>
 
@@ -871,66 +863,73 @@ function showPage(){
 function showDates(){ const f=v=>v?`${Number(v.slice(5,7))}/${Number(v.slice(8,10))}`:"—";
   $("tFrom").textContent=f($("inFrom").value); $("tTo").textContent=f($("inTo").value); }
 ["inFrom","inTo"].forEach(id=>{ $(id).addEventListener("input",showDates); $(id).addEventListener("change",showDates); });
-// ── 期間えらびカレンダー：長おし→なぞって期間をえらぶ（タップ2回でもえらべる）
+// ── 期間えらびカレンダー（日付の設定と同じ形・1か月ずつ）：長おし→なぞって期間をえらぶ（タップ2回でもえらべる）
+//    なぞり中に指を上（‹ › のあたり）や下のはしで止めると、0.6秒で月がめくれる
 (()=>{
-  const rp=$("rp"), list=$("rpList"), HINT="長押しして、なぞると選べます（タップ2回でもOK）";
-  let a=null, b=null, cells=[], drag=false, lpT=null, sx=0, sy=0, lx=0, ly=0, tap1=null, raf=0, mDown=null, noClick=false;
+  const rp=$("rp"), grid=$("rpList");
+  let a=null, b=null, Y=0, M=0, drag=false, lpT=null, sx=0, sy=0, lx=0, ly=0, tap1=null, mDown=false, noClick=false, flipT=null, flipDir=0;
   const md=v=>`${Number(v.slice(5,7))}/${Number(v.slice(8,10))}`;
   const lohi=()=>a<=b?[a,b]:[b,a];
-  function build(c){
-    list.innerHTML=""; cells=[]; const cy=+c.slice(0,4), cm=+c.slice(5,7), fr=document.createDocumentFragment();
-    for(let k=-12;k<=24;k++){ let Y=cy, m=cm+k; while(m<1){m+=12;Y--;} while(m>12){m-=12;Y++;}
-      const h=document.createElement("div"); h.className="rp-mh"; h.textContent=`${Y}年${m}月`; h.dataset.m=key(Y,m,1); fr.appendChild(h);
-      const g=document.createElement("div"); g.className="rp-g"; const off=new Date(Y,m-1,1).getDay(), n=new Date(Y,m,0).getDate();
-      for(let i=0;i<off;i++) g.appendChild(document.createElement("div"));
-      for(let d=1;d<=n;d++){ const s=key(Y,m,d), wd=(off+d-1)%7, e=document.createElement("div");
-        e.className="rp-d"+(wd===6?" wk":"")+(HOLOF(s)?" hol":"")+(s===TODAY?" today":""); e.dataset.d=s; e.innerHTML=`<span>${d}</span>`; g.appendChild(e); cells.push(e); }
-      fr.appendChild(g); }
-    list.appendChild(fr);
+  function build(){
+    // 42マスを使いまわす（なぞり中に月をかえても、指の下のマスが消えないように）
+    $("rpT").textContent=`${Y}年${M}月`; const off=new Date(Y,M-1,1).getDay(), n=new Date(Y,M,0).getDate();
+    if(grid.children.length!==42){ grid.innerHTML=""; for(let i=0;i<42;i++) grid.appendChild(document.createElement("div")); }
+    for(let i=0;i<42;i++){ const e=grid.children[i], d=i-off+1;
+      if(d<1||d>n){ e.className=""; e.textContent=""; delete e.dataset.d; e.hidden=i>=35&&n+off<=35; continue; }
+      const v=key(Y,M,d); let c="rp-d"; if(i%7===6) c+=" wk"; if(HOLOF(v)) c+=" hol"; if(v===TODAY) c+=" now";
+      e.className=c; e.dataset.d=v; e.textContent=d; e.hidden=false; }
+    paint();
   }
   function paint(){ const [lo,hi]=lohi();
-    for(const e of cells){ const d=e.dataset.d; e.classList.toggle("in",d>=lo&&d<=hi); e.classList.toggle("s",d===lo); e.classList.toggle("e",d===hi); }
-    $("rpSel").textContent=lo===hi?md(lo):`${md(lo)} 〜 ${md(hi)}`;
+    for(const e of grid.querySelectorAll(".rp-d")){ const d=e.dataset.d; e.classList.toggle("in",d>=lo&&d<=hi); e.classList.toggle("s",d===lo); e.classList.toggle("e",d===hi); }
+    $("rpSel").textContent=tap1&&!drag?`${md(tap1)} 〜`:(lo===hi?md(lo):`${md(lo)} 〜 ${md(hi)}`);
   }
+  function go(n){ M+=n; while(M<1){M+=12;Y--;} while(M>12){M-=12;Y++;} build(); }
   function open(){
     if($("inFrom").disabled) return;
-    a=$("inFrom").value||cur; b=$("inTo").value||a; tap1=null; drag=false;
-    build(a); paint(); $("rpHint").textContent=HINT; rp.hidden=false;
-    const mh=list.querySelector(`.rp-mh[data-m="${a.slice(0,8)}01"]`); if(mh) list.scrollTop=mh.offsetTop-list.offsetTop-8;
+    a=$("inFrom").value||cur; b=$("inTo").value||a; tap1=null; drag=false; Y=+a.slice(0,4); M=+a.slice(5,7);
+    build(); rp.hidden=false;
   }
-  function close(){ rp.hidden=true; drag=false; stopAuto(); cancelLp(); }
+  function close(){ rp.hidden=true; drag=false; mDown=false; stopFlip(); cancelLp(); }
   function done(){ const [lo,hi]=lohi(); $("inFrom").value=lo; $("inTo").value=hi;
     $("inFrom").dispatchEvent(new Event("change")); $("inTo").dispatchEvent(new Event("change")); close(); }
   const cellAt=(x,y)=>{ const el=document.elementFromPoint(x,y); return el&&el.closest?el.closest(".rp-d[data-d]"):null; };
-  function track(){ const r=list.getBoundingClientRect(), c=cellAt(lx,Math.max(r.top+20,Math.min(r.bottom-20,ly))); if(c&&c.dataset.d!==b){ b=c.dataset.d; paint(); } }
-  // 指が上・下のはしに来たら、自動でスクロール（月をまたげる）
-  function autoLoop(){ raf=0; if(!drag) return; const r=list.getBoundingClientRect(), Z=64; let v=0;
-    if(ly<r.top+Z) v=-Math.ceil((r.top+Z-ly)/4); else if(ly>r.bottom-Z) v=Math.ceil((ly-(r.bottom-Z))/4);
-    if(v){ list.scrollTop+=Math.max(-14,Math.min(14,v)); track(); raf=requestAnimationFrame(autoLoop); } }
-  const auto=()=>{ if(!raf) raf=requestAnimationFrame(autoLoop); };
-  function stopAuto(){ if(raf) cancelAnimationFrame(raf); raf=0; }
+  // 指がこの月の外（上＝前の月／次の月、下＝次の月）にあるか
+  function edgeDir(){ const r=grid.getBoundingClientRect(), box=rp.querySelector(".ym-box").getBoundingClientRect();
+    if(ly<r.top-4) return lx<box.left+box.width/2?-1:1;
+    if(ly>r.bottom+4) return 1; return 0; }
+  function stopFlip(){ if(flipT){ clearTimeout(flipT); flipT=null; } flipDir=0; $("rpPrev").classList.remove("rp-flip"); $("rpNext").classList.remove("rp-flip"); }
+  function armFlip(d){ if(d===flipDir) return; stopFlip(); if(!d) return; flipDir=d;
+    (d<0?$("rpPrev"):$("rpNext")).classList.add("rp-flip");
+    const tick=()=>{ go(flipDir); track(true); flipT=setTimeout(tick,800); }; flipT=setTimeout(tick,600); }
+  function track(noFlip){ const c=cellAt(lx,ly); if(c&&c.dataset.d!==b){ b=c.dataset.d; paint(); } if(!noFlip) armFlip(c?0:edgeDir()); }
   function cancelLp(){ if(lpT){ clearTimeout(lpT); lpT=null; } }
-  function startDrag(c){ drag=true; tap1=null; a=b=c.dataset.d; paint(); $("rpHint").textContent="そのまま なぞって、はなすと決まります"; if(navigator.vibrate) try{navigator.vibrate(15);}catch(e){} }
-  // スマホ：長おし（0.4秒）でなぞりモード。すぐ動かしたらふつうのスクロール
-  list.addEventListener("touchstart",e=>{ cancelLp(); if(e.touches.length!==1) return; const t=e.touches[0], c=cellAt(t.clientX,t.clientY); if(!c) return;
+  function startDrag(c){ drag=true; tap1=null; a=b=c.dataset.d; paint(); if(navigator.vibrate) try{navigator.vibrate(15);}catch(e){} }
+  function endDrag(){ drag=false; stopFlip(); noClick=true; setTimeout(()=>noClick=false,400); done(); }
+  // スマホ：長おし（0.4秒）でなぞりモード（月をかえても指をはなすまで続く）
+  grid.addEventListener("touchstart",e=>{ cancelLp(); if(e.touches.length!==1) return; const t=e.touches[0], c=cellAt(t.clientX,t.clientY); if(!c) return;
     sx=lx=t.clientX; sy=ly=t.clientY; lpT=setTimeout(()=>{ lpT=null; startDrag(c); },400); },{passive:true});
-  list.addEventListener("touchmove",e=>{ const t=e.touches[0]; lx=t.clientX; ly=t.clientY;
+  window.addEventListener("touchmove",e=>{ if(rp.hidden) return; const t=e.touches[0]; lx=t.clientX; ly=t.clientY;
     if(lpT&&Math.hypot(lx-sx,ly-sy)>10) cancelLp();
-    if(!drag) return; e.preventDefault(); track(); auto(); },{passive:false});
-  list.addEventListener("touchend",e=>{ cancelLp(); if(drag){ e.preventDefault(); drag=false; stopAuto(); noClick=true; setTimeout(()=>noClick=false,400); done(); } });
-  list.addEventListener("touchcancel",()=>{ cancelLp(); if(drag){ drag=false; stopAuto(); paint(); } });
-  list.addEventListener("contextmenu",e=>e.preventDefault());
+    if(!drag) return; e.preventDefault(); track(); },{passive:false});
+  window.addEventListener("touchend",e=>{ if(rp.hidden) return; cancelLp(); if(drag){ e.preventDefault(); endDrag(); } },{passive:false});
+  window.addEventListener("touchcancel",()=>{ if(rp.hidden) return; cancelLp(); if(drag){ drag=false; stopFlip(); paint(); } });
+  grid.addEventListener("contextmenu",e=>e.preventDefault());
   // パソコン：おしたまま動かすとなぞりモード
-  list.addEventListener("mousedown",e=>{ const c=cellAt(e.clientX,e.clientY); mDown=c; });
+  let mCell=null;
+  grid.addEventListener("mousedown",e=>{ mCell=cellAt(e.clientX,e.clientY); mDown=!!mCell; });
   window.addEventListener("mousemove",e=>{ if(rp.hidden||!mDown||!(e.buttons&1)) return; lx=e.clientX; ly=e.clientY;
-    if(!drag){ const c=cellAt(lx,ly); if(c&&c!==mDown) { startDrag(mDown); } else return; } track(); auto(); });
-  window.addEventListener("mouseup",()=>{ mDown=null; if(drag&&!rp.hidden){ drag=false; stopAuto(); noClick=true; setTimeout(()=>noClick=false,400); done(); } });
-  // タップ2回：はじめの日 → さいごの日
-  list.addEventListener("click",e=>{ if(noClick||drag) return; const c=e.target.closest(".rp-d[data-d]"); if(!c) return;
-    if(!tap1){ tap1=c.dataset.d; a=b=tap1; paint(); $("rpHint").textContent="さいごの日をタップ（同じ日なら1日だけ）"; }
-    else { a=tap1; b=c.dataset.d; done(); } });
+    if(!drag){ const c=cellAt(lx,ly); if(c!==mCell) startDrag(mCell); else return; } track(); });
+  window.addEventListener("mouseup",()=>{ mDown=false; if(drag&&!rp.hidden) endDrag(); });
+  // タップ2回：はじめの日 → （‹ › で月をかえてもOK）→ さいごの日
+  grid.addEventListener("click",e=>{ if(noClick||drag) return; const c=e.target.closest(".rp-d[data-d]"); if(!c) return;
+    if(!tap1){ tap1=c.dataset.d; a=b=tap1; paint(); }
+    else { a=tap1; b=c.dataset.d; tap1=null; done(); } });
+  $("rpPrev").addEventListener("click",()=>{ if(!drag) go(-1); });
+  $("rpNext").addEventListener("click",()=>{ if(!drag) go(1); });
   $("rpX").addEventListener("click",close);
   rp.addEventListener("click",e=>{ if(e.target===rp) close(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!rp.hidden) close(); });
   document.querySelectorAll("#spanBox .dbox").forEach(l=>l.addEventListener("click",e=>{ e.preventDefault(); open(); }));
 })();
 // いまのページを保存する。保存できないときは false
