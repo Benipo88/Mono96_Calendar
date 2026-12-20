@@ -182,7 +182,11 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--p
 .sec .sttl+*{margin-top:4px}
 .sec .nhead{margin:0;max-width:none} /* スマホ通知：見出しとスイッチを1行に */
 .nhead .sttl{margin:0}
-.pwbtn{margin-left:auto;padding:8px 12px;font-size:13px}
+.pwbtn{margin-left:auto;padding:6px 12px;font-size:13px}
+.sechd{display:flex;align-items:center;gap:8px} /* 見出しとボタンを1行に */
+.sechd .sttl{margin:0}
+.pwbtn[hidden]{display:none}
+.setrow[hidden]{display:none}
 .setrow{display:flex;align-items:center;gap:10px;margin-top:8px}
 .setrow label.ib{margin:0;color:var(--ink)}
 .themes{display:flex;align-items:center;gap:16px}
@@ -384,12 +388,12 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
       <button type="button" class="ib sm2" id="phDel" aria-label="写真をけす" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div></div>
   </section>
-  <section class="sec"><div class="sttl">ログイン</div>
+  <section class="sec"><div class="sechd"><div class="sttl">ログイン</div><button type="button" id="sbPwBtn" class="clear pwbtn" hidden>パスワード変更</button></div>
     <div id="sbOut"><div class="sbrow"><input type="email" id="sbMail" placeholder="ログインID" autocomplete="username" inputmode="email" autocapitalize="none"></div>
       <div class="sbrow"><input type="password" id="sbPass" placeholder="パスワード" autocomplete="current-password"></div>
       <div class="sbrow"><button type="button" id="sbLogin" class="save">ログイン</button></div></div>
     <div id="sbIn" hidden><div class="sbwho" id="sbWho" hidden></div><!-- ログイン中の表示は、カレンダー右上の凹の札に移した -->
-      <div class="setrow"><button type="button" id="sbNow" class="ib" aria-label="今すぐ同期"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9M3 4v5h5M4 13a8 8 0 0 0 14.5 4.5L21 15M21 20v-5h-5"/></svg></button><button type="button" id="sbLogout" class="ib" aria-label="ログアウト"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button><button type="button" id="sbPwBtn" class="clear pwbtn">パスワード変更</button></div>
+      <!-- 同期・ログアウトはふだん使わないので隠す（プログラムは残す） --><div class="setrow" hidden><button type="button" id="sbNow" class="ib" hidden aria-label="今すぐ同期"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9M3 4v5h5M4 13a8 8 0 0 0 14.5 4.5L21 15M21 20v-5h-5"/></svg></button><button type="button" id="sbLogout" class="ib" aria-label="ログアウト" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
       <div id="sbPwBox" hidden><!-- 「パスワード変更」を押した時だけ出す -->
         <div class="sbrow"><input type="password" id="sbNewPass" placeholder="新しいパスワード（8文字以上）" autocomplete="new-password"></div>
         <div class="sbrow"><button type="button" id="sbSetPass" class="clear">変更する</button></div></div></div>
@@ -400,7 +404,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.13.0</div>
+  <div class="ver">v1.13.1</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1483,6 +1487,7 @@ $("migGo").addEventListener("click",()=>sbMigDone([...$("migList").querySelector
 // 設定の中の「家族とつなぐ」
 function sbPanel(){
   $("sbOut").hidden=!!sbUser; $("sbIn").hidden=!sbUser;
+  $("sbPwBtn").hidden=!sbUser; if(!sbUser) $("sbPwBox").hidden=true;
   const me=sbUser?String(sbUser.email||"").replace(/@mono96\.local$/,""):"";
   $("sbWho").textContent=me?`ログイン中：${me}`:"";
   $("meBadge").textContent=me; $("meBadge").hidden=!me; // カレンダー右上の凹の札
