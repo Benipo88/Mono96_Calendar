@@ -435,7 +435,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.17.3</div>
+  <div class="ver">v1.17.4</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1537,7 +1537,7 @@ function sbPanel(){
   $("loginSec").hidden=!!sbUser; if(!sbUser) meClose();
   const me=sbUser?String(sbUser.email||"").replace(/@mono96\.local$/,""):"";
   $("sbWho").textContent=me?`ログイン中：${me}`:"";
-  $("meBadge").textContent=me; $("meBadge").hidden=!me; // カレンダー右上の札（タップでメニュー）
+  $("meBadge").textContent=me.toUpperCase(); // 予定の人（P・R・S・K・M）と同じ大文字で $("meBadge").hidden=!me; // カレンダー右上の札（タップでメニュー）
 }
 // ログインの処理（設定画面と、開いた時のログイン画面の両方で使う）
 async function sbDoLogin(idEl,passEl,btn,msg){
