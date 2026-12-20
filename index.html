@@ -26,9 +26,17 @@ header.top{display:flex;align-items:flex-start;justify-content:space-between;pad
 .jump{position:relative;display:inline-flex;align-items:flex-end;gap:4px;cursor:pointer;margin:0;letter-spacing:0;color:var(--ink)}
 .jump .caret{font-size:14px;line-height:1;padding-bottom:6px;color:var(--wk)}
 .jump input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
-.qnav{display:flex;gap:8px;align-items:center}
+.qnav{display:flex;gap:8px;align-items:center;position:relative}
 /* ログイン中のID：カレンダー右上の凹んだ札 */
-.mebadge{display:grid;place-items:center;min-width:36px;height:36px;padding:0 8px;box-sizing:border-box;border-radius:8px;background:var(--well);border:1px solid var(--wellbd);box-shadow:inset 2px 2px 5px var(--sh2),inset -2px -2px 4px var(--hi);font-weight:800;font-size:15px;color:var(--ink)}
+.mebadge{display:grid;place-items:center;min-width:38px;height:36px;padding:0 8px;box-sizing:border-box;border-radius:6px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);font:inherit;font-weight:800;font-size:15px;cursor:pointer} /* 濃い色の札 */
+.mebadge[hidden]{display:none}
+.memenu{position:absolute;top:calc(100% + 8px);right:0;z-index:80;width:300px;max-width:calc(100vw - 24px);padding:6px;box-sizing:border-box;border-radius:12px;background:var(--paper);border:1px solid var(--bd);box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.memenu[hidden]{display:none}
+.memenu .mi{display:block;width:100%;text-align:left;padding:11px 12px;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);border-radius:8px;cursor:pointer}
+.memenu .mi:active{background:var(--well)}
+.memenu .sbrow{margin:2px 6px 8px}
+.memenu .msg:empty{display:none}
+.memenu .msg{margin:4px 12px 6px;font-size:12px}
 .ynav{display:flex;align-items:center;gap:6px;min-width:0}
 .ynav .jump{align-items:center}
 .ynav .jump .caret{padding-bottom:0}
@@ -362,7 +370,13 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
     <label class="jump" for="jumpTo"><span class="h2" id="yr">2026</span><span class="caret">▾</span>
       <input type="month" id="jumpTo" aria-label="はじめの月をえらぶ"></label></div>
     <div class="qnav">
-      <span class="mebadge" id="meBadge" hidden aria-label="ログイン中のID"></span>
+      <button type="button" class="mebadge" id="meBadge" hidden aria-haspopup="menu" aria-expanded="false" aria-label="アカウントのメニュー"></button>
+      <div class="memenu" id="meMenu" role="menu" hidden><!-- 右上の札をタップすると出るメニュー -->
+        <button type="button" class="mi" id="mePw" role="menuitem">パスワード変更</button>
+        <div id="sbPwBox" hidden><div class="sbrow"><input type="password" id="sbNewPass" placeholder="新しいパスワード（8文字〜）" autocomplete="new-password"><button type="button" id="sbSetPass" class="ib pwset" aria-label="変更する"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div></div>
+        <div class="msg" id="meMsg" style="white-space:pre-line"></div>
+        <button type="button" class="mi" id="meOut" role="menuitem">ログアウト</button>
+      </div>
       <button type="button" id="gSyncBtn" class="ib" aria-label="Googleと つなぐ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
       <button type="button" id="openFind" class="ib" aria-label="検索"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
       <button type="button" id="openSet" class="ib" aria-label="設定"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -392,22 +406,20 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
       <button type="button" class="ib sm2" id="phDel" aria-label="写真をけす" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div></div>
   </section>
-  <section class="sec"><div class="sttl">その他</div><!-- ログイン・パスワード変更・スマホ通知をまとめた枠 -->
-    <div class="sechd"><button type="button" id="sbPwBtn" class="save pwbtn" hidden>パスワード変更</button></div>
+  <section class="sec" id="loginSec"><!-- ログインしていない時だけ出す -->
     <div id="sbOut"><div class="sbrow"><input type="email" id="sbMail" placeholder="ログインID" autocomplete="username" inputmode="email" autocapitalize="none"></div>
       <div class="sbrow"><input type="password" id="sbPass" placeholder="パスワード" autocomplete="current-password"></div>
       <div class="sbrow"><button type="button" id="sbLogin" class="save">ログイン</button></div></div>
     <div id="sbIn" hidden><div class="sbwho" id="sbWho" hidden></div><!-- ログイン中の表示は、カレンダー右上の凹の札に移した -->
-      <!-- 同期・ログアウトはふだん使わないので隠す（プログラムは残す） --><div class="setrow" hidden><button type="button" id="sbNow" class="ib" hidden aria-label="今すぐ同期"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9M3 4v5h5M4 13a8 8 0 0 0 14.5 4.5L21 15M21 20v-5h-5"/></svg></button><button type="button" id="sbLogout" class="ib" aria-label="ログアウト" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
-      <div id="sbPwBox" hidden><!-- 「パスワード変更」を押した時だけ出す -->
-        <div class="sbrow"><input type="password" id="sbNewPass" placeholder="新しいパスワード（8文字〜）" autocomplete="new-password"><button type="button" id="sbSetPass" class="ib pwset" aria-label="変更する"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div></div></div>
+      <!-- 同期・ログアウトはふだん使わないので隠す（プログラムは残す） --><div class="setrow" hidden><button type="button" id="sbNow" class="ib" hidden aria-label="今すぐ同期"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9M3 4v5h5M4 13a8 8 0 0 0 14.5 4.5L21 15M21 20v-5h-5"/></svg></button><button type="button" id="sbLogout" class="ib" aria-label="ログアウト" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></div>
     <div class="msg" id="sbMsg" style="white-space:pre-line"></div>
-    <label class="gcal gsync nhead"><span>スマホ通知</span><input type="checkbox" role="switch" id="nOn" aria-label="このスマホに通知する"></label>
+  </section>
+  <section class="sec"><label class="gcal gsync nhead"><span class="sttl">スマホ通知</span><input type="checkbox" role="switch" id="nOn" aria-label="このスマホに通知する"></label>
     <div class="msg" id="nMsg" style="white-space:pre-line"></div>
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.14.3</div>
+  <div class="ver">v1.15.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1496,10 +1508,10 @@ $("migGo").addEventListener("click",()=>sbMigDone([...$("migList").querySelector
 // 設定の中の「家族とつなぐ」
 function sbPanel(){
   $("sbOut").hidden=!!sbUser; $("sbIn").hidden=!sbUser;
-  $("sbPwBtn").hidden=!sbUser; if(!sbUser) $("sbPwBox").hidden=true;
+  $("loginSec").hidden=!!sbUser; if(!sbUser) meClose();
   const me=sbUser?String(sbUser.email||"").replace(/@mono96\.local$/,""):"";
   $("sbWho").textContent=me?`ログイン中：${me}`:"";
-  $("meBadge").textContent=me; $("meBadge").hidden=!me; // カレンダー右上の凹の札
+  $("meBadge").textContent=me; $("meBadge").hidden=!me; // カレンダー右上の札（タップでメニュー）
 }
 $("sbLogin").addEventListener("click",async()=>{
   // メールアドレスを使わない家族は、ログインID（例：p）だけで入る。中では「p@mono96.local」として扱う
@@ -1515,20 +1527,41 @@ $("sbLogin").addEventListener("click",async()=>{
 // ログイン中に、自分のパスワードを決める・変える
 $("sbSetPass").addEventListener("click",async()=>{
   const pw=$("sbNewPass").value;
-  if(pw.length<8){ sbMsg("パスワードは8文字以上にしてください"); return; }
-  $("sbSetPass").disabled=true; sbMsg("設定しています…");
+  if(pw.length<8){ meMsg("パスワードは8文字以上にしてください"); return; }
+  $("sbSetPass").disabled=true; meMsg("変更しています…");
   const {error}=await sb.auth.updateUser({password:pw});
   $("sbSetPass").disabled=false; $("sbNewPass").value="";
   if(!error) $("sbPwBox").hidden=true;
-  sbMsg(error?"変更できませんでした（"+error.message+"）":"パスワードを変更しました");
+  meMsg(error?"変更できませんでした（"+error.message+"）":"パスワードを変更しました");
 });
-// 「パスワード変更」を押した時だけ、入力欄と変更ボタンを出す（もう一度押すと閉じる）
-$("sbPwBtn").addEventListener("click",()=>{
-  const box=$("sbPwBox"); box.hidden=!box.hidden; $("sbNewPass").value=""; sbMsg("");
+// ===== 右上の札のメニュー（パスワード変更・ログアウト） =====
+function meMsg(t){ $("meMsg").textContent=t||""; }
+function meClose(){ $("meMenu").hidden=true; $("sbPwBox").hidden=true; $("sbNewPass").value=""; meMsg(""); $("meBadge").setAttribute("aria-expanded","false"); }
+$("meBadge").addEventListener("click",()=>{
+  if(!$("meMenu").hidden){ meClose(); return; }
+  $("meMenu").hidden=false; $("meBadge").setAttribute("aria-expanded","true");
+});
+// 「パスワード変更」を押した時だけ、入力欄と✓を出す（もう一度押すと閉じる）
+$("mePw").addEventListener("click",()=>{
+  const box=$("sbPwBox"); box.hidden=!box.hidden; $("sbNewPass").value=""; meMsg("");
   if(!box.hidden) $("sbNewPass").focus();
 });
+$("meOut").addEventListener("click",()=>{
+  if(!confirm("ログアウトしますか？")) return;
+  meClose(); $("sbLogout").click();
+});
+// メニューの外をタップしたら閉じる
+document.addEventListener("pointerdown",e=>{
+  if($("meMenu").hidden) return;
+  if(e.target.closest("#meMenu")||e.target.closest("#meBadge")) return;
+  meClose(); meSwallow=true; setTimeout(()=>{ meSwallow=false; },500);
+});
+// 閉じるためのタップで、下のカレンダーの日が開かないようにする
+let meSwallow=false;
+document.addEventListener("click",e=>{ if(meSwallow){ meSwallow=false; e.stopPropagation(); e.preventDefault(); } },true);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("meMenu").hidden) meClose(); });
 $("sbNow").addEventListener("click",()=>{ sbMsg("同期中…"); sbSync(); });
-$("sbLogout").addEventListener("click",async()=>{ try{ await sb.auth.signOut(); }catch(e){} sbUser=null; famI={}; famR={}; famWho={}; myInitial=""; gRebuild(); render(); sbPanel(); sbMsg("ログアウトしました（自分の予定はスマホの中に残ります）"); });
+$("sbLogout").addEventListener("click",async()=>{ try{ await sb.auth.signOut(); }catch(e){} sbUser=null; famI={}; famR={}; famWho={}; myInitial=""; gRebuild(); render(); sbPanel(); gStatus("ログアウトしました（自分の予定はスマホの中に残ります）",5); });
 $("openSet").addEventListener("click",sbPanel);
 window.addEventListener("online",()=>sbSync());
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") sbSync(); });
