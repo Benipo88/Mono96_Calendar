@@ -433,7 +433,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.16.6</div>
+  <div class="ver">v1.16.7</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -511,6 +511,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
 
 <div class="loginscr" id="loginScr" role="dialog" aria-modal="true" aria-label="ログイン" hidden><!-- ログインしていない時、開いた時に出すログイン画面 -->
   <div class="ls-box">
+    <div class="ls-logo" aria-hidden="true"><b>96</b><span>MONO</span><small>Calendar</small></div>
     <div class="sbrow"><input type="email" id="lsId" placeholder="ログインID" autocomplete="username" inputmode="email" autocapitalize="none"></div>
     <div class="sbrow"><input type="password" id="lsPass" placeholder="パスワード" autocomplete="current-password"></div>
     <div class="sbrow"><button type="button" id="lsGo" class="save">ログイン</button></div>
