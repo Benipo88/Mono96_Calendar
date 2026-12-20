@@ -453,7 +453,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.20.3</div>
+  <div class="ver">v1.20.4</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -908,11 +908,13 @@ async function commit(){
       if(!from||!to){$("msg").textContent="開始日と終了日を入力してください";return false;}
       if(from>to){$("msg").textContent="終了日は、開始日より後にしてください";return false;}
       if(!plan){$("msg").textContent="予定を入力してください";return false;}
+      if(!whoV){$("msg").textContent="誰の予定か（P・R・S・K・M）を選んでください";return false;} // 誰の予定かは必須
       if(p&&p.kind==="item"){ await store.removeItem(p.id); delete items[p.id]; }
       const id=(p&&p.kind==="range")?p.id:newId("r-"); shSet(id); whoSet(id);
       await store.saveRange(id,{kind:"range",title:plan,memo,from,to}); ranges[id]={title:plan,memo,from,to};
     } else {
       if(!plan&&!memo){ if(p&&p.kind==="item"){ await store.removeItem(p.id); delete items[p.id]; } else if(p){ $("msg").textContent="メモを入力してください"; return false; } render(); return true; }
+      if(!whoV){$("msg").textContent="誰の予定か（P・R・S・K・M）を選んでください";return false;} // 誰の予定かは必須
       if(p&&p.kind==="range"){ await store.removeRange(p.id); delete ranges[p.id]; }
       const id=(p&&p.kind==="item")?p.id:newId("i-"); shSet(id); whoSet(id);
       const yearly=mode==="year", old=(p&&p.kind==="item")?items[id]:null;
