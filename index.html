@@ -453,7 +453,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.21.0</div>
+  <div class="ver">v1.21.1</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1500,7 +1500,7 @@ function sbSwapOwner(){
   if(mine){ Object.assign(items,mine.items); Object.assign(ranges,mine.ranges); Object.assign(S.who,mine.who); Object.assign(S.shared,mine.shared);
     for(const id of [...Object.keys(mine.items),...Object.keys(mine.ranges)]) S.dirty[id]=1; Object.assign(S.del,mine.del); delete S.hold[sbUser.id]; }
   sSave(); lsWrite();
-  if(n) gStatus("前にログインしていた人がログアウト中に書いた予定は、\nその人がまたログインした時に送ります",8);
+  // メッセージは出さない（元の人がまたログインした時に、だまって送る）
 }
 async function sbSync(){
   if(!sb||!sbUser||!S.migrated) return false;
