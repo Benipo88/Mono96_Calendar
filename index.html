@@ -377,7 +377,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <div class="msg" id="nMsg" style="white-space:pre-line"></div>
   <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.10.0</div>
+  <div class="ver">v1.10.1</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1610,7 +1610,7 @@ async function famCommit(p){
 // ===== 勤務の取込（遅・早・休を、開始日から1日1文字ずつ入れる） =====
 const SHIFT="遅早休";
 const dstr=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-function isShift(v){ return !!v&&!v.yearly&&v.plan&&v.plan.length===1&&SHIFT.includes(v.plan); }
+function isShift(v){ return !!v&&!v.yearly&&v.plan&&v.plan.length===1&&"遅早休".includes(v.plan); } // 起動直後の表示でも使うので、文字を直接書く
 const shW="P"; // 勤務はPさんだけ
 const shDow="日月火水木金土";
 function shShow(){ const v=$("shFrom").value; if(!v){ $("shFromTxt").textContent=""; $("shFromDow").textContent=""; return; } const d=new Date(v+"T00:00:00");
