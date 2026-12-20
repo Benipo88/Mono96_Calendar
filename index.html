@@ -32,6 +32,17 @@ header.top{display:flex;align-items:flex-start;justify-content:space-between;pad
 .mebadge[hidden]{display:none}
 .memenu{position:absolute;top:calc(100% + 8px);right:0;z-index:80;width:300px;max-width:calc(100vw - 24px);padding:6px;box-sizing:border-box;border-radius:12px;background:var(--paper);border:1px solid var(--bd);box-shadow:0 10px 28px rgba(0,0,0,.22)}
 .memenu[hidden]{display:none}
+/* 開いた時のログイン画面 */
+.loginscr{position:fixed;inset:0;z-index:200;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.loginscr[hidden]{display:none}
+.ls-box{width:100%;max-width:320px;display:flex;flex-direction:column}
+.ls-box .sbrow{max-width:none}
+.ls-logo{align-self:center;width:132px;height:132px;margin-bottom:28px;border-radius:28px;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-family:var(--display)}
+.ls-logo b{font-size:56px;font-weight:900;letter-spacing:-.02em}
+.ls-logo span{font-size:20px;font-weight:800;margin-top:4px;letter-spacing:.04em}
+.ls-logo small{font-size:13px;font-weight:700;margin-top:3px}
+.loginscr .msg:empty{display:none}
+.ls-later{align-self:center;margin-top:18px;padding:8px 16px;border:0;background:none;font:inherit;font-size:14px;color:var(--sub);text-decoration:underline;cursor:pointer}
 .memenu .mi{display:block;width:100%;text-align:left;padding:11px 12px;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);border-radius:8px;cursor:pointer}
 .memenu .mi:active{background:var(--well)}
 .memenu .sbrow{margin:2px 6px 8px}
@@ -419,7 +430,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.15.1</div>
+  <div class="ver">v1.16.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -495,6 +506,16 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </div>
 </div>
 
+<div class="loginscr" id="loginScr" role="dialog" aria-modal="true" aria-label="ログイン" hidden><!-- ログインしていない時、開いた時に出すログイン画面 -->
+  <div class="ls-box">
+    <div class="ls-logo" aria-hidden="true"><b>96</b><span>MONO</span><small>Calendar</small></div>
+    <div class="sbrow"><input type="email" id="lsId" placeholder="ログインID" autocomplete="username" inputmode="email" autocapitalize="none"></div>
+    <div class="sbrow"><input type="password" id="lsPass" placeholder="パスワード" autocomplete="current-password"></div>
+    <div class="sbrow"><button type="button" id="lsGo" class="save">ログイン</button></div>
+    <div class="msg" id="lsMsg" style="white-space:pre-line"></div>
+    <button type="button" class="ls-later" id="lsLater">あとで</button>
+  </div>
+</div>
 <script>
 // Chromeの「ほんやく」で、英語の予定がカタカナにならないようにする
 document.documentElement.setAttribute("translate","no");document.documentElement.setAttribute("lang","ja");document.documentElement.classList.add("notranslate");
@@ -1513,17 +1534,27 @@ function sbPanel(){
   $("sbWho").textContent=me?`ログイン中：${me}`:"";
   $("meBadge").textContent=me; $("meBadge").hidden=!me; // カレンダー右上の札（タップでメニュー）
 }
-$("sbLogin").addEventListener("click",async()=>{
+// ログインの処理（設定画面と、開いた時のログイン画面の両方で使う）
+async function sbDoLogin(idEl,passEl,btn,msg){
   // メールアドレスを使わない家族は、ログインID（例：p）だけで入る。中では「p@mono96.local」として扱う
-  let mail=$("sbMail").value.trim().toLowerCase(), pass=$("sbPass").value;
-  if(!mail||!pass){ sbMsg("ログインIDとパスワードを入力してください"); return; }
+  let mail=idEl.value.trim().toLowerCase(), pass=passEl.value;
+  if(!mail||!pass){ msg("ログインIDとパスワードを入力してください"); return false; }
   if(!mail.includes("@")) mail+="@mono96.local";
-  if(!sb){ sbMsg("準備中です。少し待ってから、もう一度押してください"); return; }
-  $("sbLogin").disabled=true; sbMsg("ログインしています…");
+  if(!sb){ msg("準備中です。少し待ってから、もう一度押してください"); return false; }
+  btn.disabled=true; msg("ログインしています…");
   const {error}=await sb.auth.signInWithPassword({email:mail,password:pass});
-  $("sbLogin").disabled=false; $("sbPass").value="";
-  sbMsg(error?"ログインできませんでした。ログインIDとパスワードを確かめてください":"ログインしました");
-});
+  btn.disabled=false; passEl.value="";
+  msg(error?"ログインできませんでした。ログインIDとパスワードを確かめてください":"ログインしました");
+  return !error;
+}
+$("sbLogin").addEventListener("click",()=>sbDoLogin($("sbMail"),$("sbPass"),$("sbLogin"),sbMsg));
+// ===== 開いた時のログイン画面（ログインしていない時だけ。「あとで」を押したら、次に開くまで出さない） =====
+let lsLater=false;
+const lsMsg=t=>{ $("lsMsg").textContent=t||""; };
+function lsShow(on){ $("loginScr").hidden=!on; if(on){ lsMsg(""); } }
+$("lsGo").addEventListener("click",async()=>{ if(await sbDoLogin($("lsId"),$("lsPass"),$("lsGo"),lsMsg)) lsShow(false); });
+$("lsPass").addEventListener("keydown",e=>{ if(e.key==="Enter") $("lsGo").click(); });
+$("lsLater").addEventListener("click",()=>{ lsLater=true; lsShow(false); });
 // ログイン中に、自分のパスワードを決める・変える
 $("sbSetPass").addEventListener("click",async()=>{
   const pw=$("sbNewPass").value;
@@ -1573,6 +1604,8 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
     sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
     sb.auth.onAuthStateChange((ev,session)=>{
       const was=sbUser&&sbUser.id; sbUser=session?session.user:null; sbPanel();
+      // ログインしていなければ、ログイン画面を出す（開いた時・ログアウトした時）
+      if(sbUser) lsShow(false); else if(!lsLater&&(ev==="INITIAL_SESSION"||ev==="SIGNED_OUT")) lsShow(true);
       if(sbUser&&sbUser.id!==was) setTimeout(()=>{ if(!S.migrated) sbMigOpen(); else sbSync(); },0);
     });
   };
