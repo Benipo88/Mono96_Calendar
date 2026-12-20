@@ -182,7 +182,7 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--p
 .sec .sttl+*{margin-top:4px}
 .sec .nhead{margin:0;max-width:none} /* スマホ通知：見出しとスイッチを1行に */
 .nhead .sttl{margin:0}
-.pwbtn{margin-left:auto;padding:6px 12px;font-size:13px}
+.pwbtn{padding:6px 12px;font-size:13px}
 .sechd{display:flex;align-items:center;gap:8px} /* 見出しとボタンを1行に */
 .sechd .sttl{margin:0}
 .pwbtn[hidden]{display:none}
@@ -388,7 +388,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
       <button type="button" class="ib sm2" id="phDel" aria-label="写真をけす" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div></div>
   </section>
-  <section class="sec"><div class="sechd"><div class="sttl">ログイン</div><button type="button" id="sbPwBtn" class="clear pwbtn" hidden>パスワード変更</button></div>
+  <section class="sec"><div class="sechd"><!-- 見出し「ログイン」はなくした --><button type="button" id="sbPwBtn" class="clear pwbtn" hidden>パスワード変更</button></div>
     <div id="sbOut"><div class="sbrow"><input type="email" id="sbMail" placeholder="ログインID" autocomplete="username" inputmode="email" autocapitalize="none"></div>
       <div class="sbrow"><input type="password" id="sbPass" placeholder="パスワード" autocomplete="current-password"></div>
       <div class="sbrow"><button type="button" id="sbLogin" class="save">ログイン</button></div></div>
@@ -404,7 +404,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.13.2</div>
+  <div class="ver">v1.13.3</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
