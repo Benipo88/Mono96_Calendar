@@ -202,7 +202,9 @@ input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--p
 .sec>:last-child{margin-bottom:0}
 .sec .sttl{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--ink)}
 .sec .sttl+*{margin-top:4px}
-.sec .nhead{margin:10px 0 0;max-width:none} /* スマホ通知：見出しとスイッチを1行に */
+.sec .nhead{margin:10px 0 0;max-width:none}
+.sh-top .ntop{margin:0 12px 0 0;max-width:none;gap:8px;font-size:14px} /* 予定通知：設定の✕の左隣 */
+#nMsg:empty{display:none} /* スマホ通知：見出しとスイッチを1行に */
 .nhead .sttl{margin:0}
 .pwbtn{flex:none;padding:8px 14px;font-size:13px} /* パスワード変更：濃い背景 */
 .sbrow .pwset{flex:none;align-self:center}
@@ -403,7 +405,8 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
 
 <div class="veil" id="veil"></div>
 <div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
-  <div class="sh-top"><div class="sh-date" id="setTitle" style="font-size:20px">設定</div><span style="flex:1"></span><button type="button" class="ib" id="setClose" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sh-top"><div class="sh-date" id="setTitle" style="font-size:20px">設定</div><span style="flex:1"></span><label class="gcal gsync ntop"><span>予定通知</span><input type="checkbox" role="switch" id="nOn" aria-label="このスマホに予定を通知する"></label><button type="button" class="ib" id="setClose" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="msg" id="nMsg" style="white-space:pre-line"></div><!-- 予定通知のメッセージ -->
   <section class="sec" id="loginSec"><!-- ログインしていない時だけ、一番上に出す -->
     <div id="sbOut"><div class="sbrow"><input type="email" id="sbMail" placeholder="ログインID" autocomplete="username" inputmode="email" autocapitalize="none"></div>
       <div class="sbrow"><input type="password" id="sbPass" placeholder="パスワード" autocomplete="current-password"></div>
@@ -428,12 +431,9 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
       <button type="button" class="ib sm2" id="phDel" aria-label="写真をけす" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div></div>
   </section>
-  <section class="sec"><label class="gcal gsync nhead"><span class="sttl">スマホ通知</span><input type="checkbox" role="switch" id="nOn" aria-label="このスマホに通知する"></label>
-    <div class="msg" id="nMsg" style="white-space:pre-line"></div>
-  </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.16.7</div>
+  <div class="ver">v1.17.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
