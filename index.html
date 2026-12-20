@@ -377,9 +377,9 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   <label class="gcal gsync"><span>このスマホに通知する</span><input type="checkbox" role="switch" id="nOn"></label>
   <div class="sbrow"><button type="button" id="nTest" class="clear" disabled>テスト通知を送る</button></div>
   <div class="msg" id="nMsg" style="white-space:pre-line"></div>
-  <label class="gcal gsync"><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label>
+  <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.10.3</div>
+  <div class="ver">v1.11.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1304,7 +1304,8 @@ async function gSync(interactive){
   return ok;
 }
 // 書いたり けしたりしたら、少し まってから 送る
-function gQueue(){ if(!G.calId) return; clearTimeout(gTimer); gTimer=setTimeout(()=>gSync(false),1500); }
+const G_HIDE=true; // Google連携は画面に出さない・自動でつながない（プログラムは残しておく）
+function gQueue(){ if(!G.calId||G_HIDE) return; clearTimeout(gTimer); gTimer=setTimeout(()=>gSync(false),1500); }
 ["saveItem","removeItem","saveRange","removeRange"].forEach(k=>{ const f=store[k]; store[k]=async(...a)=>{ const r=await f(...a);
   if(k.startsWith("remove")&&G.calId){ G.del[a[0]]=1; gSave(); } // けした予定を おぼえておく（Googleの うつしを かならず けすため）
   gQueue(); return r; }; });
@@ -1324,7 +1325,7 @@ async function gDelG(gid){
 function gPanel(){
   const on=!!G.on; // はじめは オフ。前田さんが オンに した時だけ オン
   $("gOn").checked=on;
-  $("gSyncBtn").hidden=!on; // 同期しない時は 🔄 を かくす
+  $("gSyncBtn").hidden=G_HIDE||!on; // 同期しない時は 🔄 を かくす
 }
 $("gOn").addEventListener("change",async e=>{
   if(e.target.checked){ $("setMsg").textContent=""; G.on=true; gSave(); gPanel();
@@ -1344,7 +1345,7 @@ function gStop(){
 $("openSet").addEventListener("click",gPanel);
 gPanel();
 // ひらいた時：合いかぎが まだ 生きていれば 自動で つなぐ
-if(G.on){ if(G.calId&&gTokOk()) gSync(false); else gStatus("🔄を押すと、Google Calendarと同期します"); }
+if(G.on&&!G_HIDE){ if(G.calId&&gTokOk()) gSync(false); else gStatus("🔄を押すと、Google Calendarと同期します"); }
 
 
 // ===== 家族とつなぐ（Supabase） =====
