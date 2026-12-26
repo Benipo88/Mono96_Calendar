@@ -396,6 +396,13 @@ label.ck:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2p
 .vc-sum b{min-width:0;overflow-wrap:anywhere}
 .vc-q{margin-top:18px;font-size:20px;font-weight:900;line-height:1.4}
 .vc-heard{min-height:1.6em;margin-top:6px;font-size:16px;color:var(--sub);overflow-wrap:anywhere}
+.vc-list{display:grid;gap:8px;max-height:36vh;overflow:auto;padding:2px 4px 4px 2px}
+.vc-list:empty{display:none}
+.vc-list button,.vc-list .it{display:flex;align-items:center;gap:10px;font:inherit;font-size:15px;font-weight:700;text-align:left;color:var(--ink);overflow-wrap:anywhere}
+.vc-list button{min-height:46px;padding:8px 12px;border-radius:10px;background:linear-gradient(145deg,var(--btn1),var(--btn2));border:1px solid var(--bd);box-shadow:3px 3px 6px var(--sh);cursor:pointer}
+.vc-list .it{padding:4px 8px;border-left:3px solid var(--ink)}
+.vc-list em{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;background:var(--ink);color:var(--paper)}
+.vc-list i{flex:none;margin-left:auto;font-style:normal;font-size:12px;color:var(--sub)}
 .vc-who{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
 .vc-who button{font:inherit;font-family:var(--display);font-weight:800;font-size:22px;height:54px;border-radius:10px;color:var(--ink);background:linear-gradient(145deg,var(--btn1),var(--btn2));border:1px solid var(--bd);box-shadow:3px 3px 6px var(--sh);cursor:pointer}
 .vc-who button.on{background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:none}
@@ -498,7 +505,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.27.2</div>
+  <div class="ver">v1.28.0</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -576,6 +583,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
     <div class="vc-sum" id="vcSum"></div>
     <div class="vc-q" id="vcQ" aria-live="polite"></div>
     <div class="vc-heard" id="vcHeard"></div>
+    <div class="vc-list" id="vcList"></div>
     <div class="vc-who" id="vcWho" role="group" aria-label="誰の予定" hidden><button type="button" data-w="P">P</button><button type="button" data-w="R">R</button><button type="button" data-w="S">S</button><button type="button" data-w="K">K</button><button type="button" data-w="M">M</button><button type="button" data-w="★" aria-label=みんな>★</button></div>
     <div class="ask-b" id="vcBtns"></div>
     <button type="button" class="vc-mic" id="vcMic" aria-label="話す"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
@@ -879,7 +887,7 @@ $("inDay").addEventListener("change",()=>{ const v=$("inDay").value||cur; if(!$(
   if(view==="list"){ askMoveTo(v); return; }
   $("msg").textContent=v!==cur?`${Number(v.slice(5,7))}/${Number(v.slice(8,10))} に移します。外をタップして保存`:""; });
 function showPage(){
-  vcAsk=false; $("vcSaveRow").hidden=true; $("askWho").hidden=true; // 声で入れた時だけ出す
+  vcAsk=vcDraft=false; $("vcSaveRow").hidden=true; $("askWho").hidden=true; // 声で入れた時だけ出す
   const total=pages.length, isNew=pi>=total;
   $("pNum").textContent=isNew?`${total+1} / ${total+1}`:`${pi+1} / ${total}`;
   $("pPrev").disabled=pi<=0;
@@ -981,6 +989,7 @@ function showDates(){ const f=v=>v?`${Number(v.slice(5,7))}/${Number(v.slice(8,1
 async function commit(){
   if(pi<pages.length&&roOf(pages[pi].id)) return true;
   if(formState()===snap0) return true;
+  if(vcAsk&&pi<pages.length&&whoV){ vcAskShow(); return false; } // 声で「誰の予定か」を変えた時も、もう一度確かめる
   if(pi<pages.length&&famEdit(pages[pi].id)) return await famCommit(pages[pi]);
   const plan=$("inPlan").value.trim(), memo=$("inMemo").value.trim();
   const isNew=pi>=pages.length, p=isNew?null:pages[pi];
@@ -1904,23 +1913,22 @@ function vNorm(t){ t=String(t||"").normalize("NFKC").replace(/[\s、。,.!?！�
   const w={"ついたち":1,"ふつか":2,"みっか":3,"よっか":4,"むいか":6,"なのか":7,"ようか":8,"ここのか":9,"とおか":10,"はつか":20};
   t=t.replace(/ついたち|ここのか|ふつか|みっか|よっか|むいか|なのか|ようか|とおか|はつか/g,m=>w[m]+"日");
   return t.replace(/[〇一二三四五六七八九十]+(?=年|月(?!曜)|日(?!曜)|時|分|週|[かヶカケ]月)/g,vKan); }
-const vAdd=(s,n)=>addDays(s,n);
 const vOk=(y,m,d)=>m>=1&&m<=12&&d>=1&&d<=new Date(Date.UTC(y,m,0)).getUTCDate()?ymd(y,m,d):null;
 // 日づけを読む。today は「今日」。読めないときは null
 function vDate(raw,today){ const t=vNorm(raw), [Y,M,D]=today.split("-").map(Number); let m;
   const mon=n=>{ const k=Y*12+M-1+n; return [Math.floor(k/12),k%12+1]; };
-  if(/明[々明]後日|しあさって/.test(t)) return vAdd(today,3);
-  if(/明後日|あさって/.test(t)) return vAdd(today,2);
-  if(/明日|あした|あす|明晩/.test(t)) return vAdd(today,1);
-  if(m=t.match(/(\d+)日後/)) return vAdd(today,+m[1]);
-  if(m=t.match(/(\d+)週間?後/)) return vAdd(today,7*m[1]);
+  if(/明[々明]後日|しあさって/.test(t)) return addDays(today,3);
+  if(/明後日|あさって/.test(t)) return addDays(today,2);
+  if(/明日|あした|あす|明晩/.test(t)) return addDays(today,1);
+  if(m=t.match(/(\d+)日後/)) return addDays(today,+m[1]);
+  if(m=t.match(/(\d+)週間?後/)) return addDays(today,7*m[1]);
   if(m=t.match(/(\d+)[かヶカケ]月後/)){ const [y,mm]=mon(+m[1]); return vOk(y,mm,D)||vOk(y,mm,new Date(Date.UTC(y,mm,0)).getUTCDate()); }
   m=t.match(/(再来年|来年|今年|(\d{4})年)?の?(\d{1,2})月の?(\d{1,2})日?/)||t.match(/(再来年|来年|今年|(\d{4})[年\/])?の?(\d{1,2})\/(\d{1,2})/);
   if(m){ const y=m[2]?+m[2]:m[1]==="再来年"?Y+2:m[1]==="来年"?Y+1:Y; let r=vOk(y,+m[3],+m[4]);
     if(!m[1]&&(!r||r<today)) r=vOk(Y+1,+m[3],+m[4]); return r; } // 年を言わず、もう過ぎた日は来年
   if(m=t.match(/(再来月|来月|今月)の?(末|(\d{1,2})日)/)){ const [y,mm]=mon(m[1]==="再来月"?2:m[1]==="来月"?1:0); return m[3]?vOk(y,mm,+m[3]):vOk(y,mm,new Date(Date.UTC(y,mm,0)).getUTCDate()); }
   if(m=t.match(/(再来週|来週|今週)?の?([月火水木金土日])曜/)){ const w="月火水木金土日".indexOf(m[2]), n=(dow(today)+6)%7; // 1週間は月曜から
-    if(m[1]) return vAdd(today,w-n+(m[1]==="再来週"?14:m[1]==="来週"?7:0)); return vAdd(today,(w-n+7)%7); }
+    if(m[1]) return addDays(today,w-n+(m[1]==="再来週"?14:m[1]==="来週"?7:0)); return addDays(today,(w-n+7)%7); }
   if(m=t.match(/(?<!\d)(\d{1,2})日(?!間)/)){ for(let i=0;i<4;i++){ const [y,mm]=mon(i), r=vOk(y,mm,+m[1]); if(r&&r>=today) return r; } return null; }
   if(/今日|きょう|本日|今晩|今夜/.test(t)) return today;
   return null; }
@@ -1946,6 +1954,26 @@ function vWho(raw,me){ let t=vNorm(raw).toUpperCase().replace(/OK|オーケー|�
 function vPlan(raw){ let s=String(raw||"").normalize("NFKC").trim().replace(/[。、]+$/,"").replace(/(です|でーす)$/,"").trim(); const tm=vTime(s);
   if(tm){ const u=s.replace(/\s/g,"").replace(VT,"").replace(/^(に|から|の)+/,""); if(u) return {plan:u,time:tm}; }
   return {plan:s,time:null}; }
+// 期間を読む（28日から30日まで・明日から3日間）。[はじめ,おわり] か null
+function vRange(raw,today){ const t=vNorm(raw).replace(/[〜～]/g,"~"); let m;
+  if(m=t.match(/^(.*?)(\d+)(日|週)間/)){ const n=m[2]*(m[3]==="週"?7:1), a=vDate(m[1],today); return a&&n>1&&n<=366?[a,addDays(a,n-1)]:null; }
+  const i=t.search(/から|~/); if(i<0) return null;
+  const x=t.slice(0,i), y=t.slice(i).replace(/^(から|~)/,""), a=vDate(x,today); if(!a||!y) return null;
+  const rel=/今日|明日|あした|あす|明後日|あさって|来週|今週|来月|今月|来年|今年|後/.test(y), b=vDate(y,rel?today:a);
+  return b&&b>a?[a,b]:null; }
+// 番号を読む（1番・丸1・まるいち・①・二つ目）。1〜n か 0
+function vNum(raw,n){ let t=vNorm(raw).replace(/(です|で|を変更|を変えて?|をお願いします|お願いします)+$/g,"").replace(/丸|まる|マル|〇|○|番目|番|ばん|つ目|つめ|第|め$|目$/g,"");
+  if(/^(最初|さいしょ)/.test(t)) return 1; if(/^(最後|さいご)/.test(t)) return n;
+  const k={"いち":1,"に":2,"さん":3,"よん":4,"し":4,"ご":5,"ろく":6,"なな":7,"しち":7,"はち":8,"きゅう":9,"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"ひと":1,"ふた":2,"みっ":3,"よっ":4,"いつ":5};
+  const v=/^\d{1,2}$/.test(t)?+t:(k[t]||0); return v>=1&&v<=n?v:0; }
+// 何を変えるか
+function vFields(raw){ const t=vNorm(raw), o=[];
+  if(/日付|日づけ|日にち|ひにち|日程|曜日/.test(t)) o.push("date"); if(/時間|時刻/.test(t)) o.push("time");
+  if(/名前|なまえ|内容|タイトル|予定名/.test(t)) o.push("name"); if(/誰|だれ|担当/.test(t)) o.push("who"); if(/家族|共有|見せ/.test(t)) o.push("share");
+  return o; }
+// 予定名から時刻の書き方を分ける
+const VTT=/(?:午前|午後|PM|pm)?\s*(?:[0-9０-９]{1,2}時(?!間)(?:半|[0-9０-９]{1,2}分)?|[0-9０-９]{1,2}[:：][0-9０-９]{2})\s*(?:から|まで|[〜～~ー-])?\s*/g;
+const vSplit=t=>({name:String(t||"").replace(VTT," ").replace(/\s+/g," ").trim(),time:(String(t||"").match(VTT)||[]).join("").trim()});
 const vHm=t=>t.m?`${t.h}:${pad(t.m)}`:`${t.h}時`; // 予定名の後ろに付ける形（通知の時刻はここから読まれる）
 const vHmSay=t=>(t.h<12?"午前":"午後")+(t.h>12?t.h-12:t.h)+"時"+(t.m===30?"半":t.m?t.m+"分":"");
 // ---- 聞き取った言葉を読む（ここまで） ----
@@ -1953,7 +1981,7 @@ const VS=window.SpeechRecognition||window.webkitSpeechRecognition;
 const vToday=()=>{ const d=new Date(); return key(d.getFullYear(),d.getMonth()+1,d.getDate()); };
 const vDay=s=>`${s.slice(0,4)===vToday().slice(0,4)?"":s.slice(0,4)+"年"}${Number(s.slice(5,7))}月${Number(s.slice(8))}日`;
 const vKana={P:"ピー",R:"アール",S:"エス",K:"ケー",M:"エム"};
-let vc=null, vcAsk=false, vRec=null, vTok=0; // vTok：古い聞き取り・読み上げの返事をすてるための番号
+let vc=null, vcAsk=false, vcDraft=false, vRec=null, vTok=0; // vTok：古い聞き取り・読み上げの返事をすてるための番号
 const vShareOn=()=>!!(S.migrated&&sbUser);
 function vStop(){ vTok++; if(vRec){ const r=vRec; vRec=null; try{r.abort();}catch(e){} } try{speechSynthesis.cancel();}catch(e){} $("vcMic").classList.remove("on"); }
 function vSay(txt,then){ const k=vTok; let done=false; const fin=()=>{ if(done) return; done=true; if(k===vTok&&then) then(); };
@@ -1972,16 +2000,21 @@ function vListen(){ if(!vc||!VS) return; const k=vTok; let got=false, err=""; co
     vMiss(); };
   try{ r.start(); $("vcMic").classList.add("on"); vHint("お話しください"); }catch(e){ vHint("マイクを押して、もう一度お話しください"); } }
 const vHint=t=>{ $("vcHint").textContent=t; };
-function vMiss(){ vc.miss++; if(vc.miss<=2){ const q=vc.q; vAskQ("聞き取れませんでした。"+q,q); } else if(vc.step==="share"){ vc.share=false; vFinish(); } else vHint("マイクを押して、もう一度お話しください"); }
+function vMiss(){ vc.miss++; if(vc.miss<=2){ const q=vc.q; vAskQ("聞き取れませんでした。"+q,q); } else if(vc.step==="share"&&!vc.chg) vShared(false); else vHint("マイクを押して、もう一度お話しください"); }
 function vAskQ(say,show){ vStop(); $("vcQ").textContent=show; $("vcHeard").textContent=""; vHint(""); vPaint(); vSay(say,vListen); }
 function vGo(step,q,pre){ vc.step=step; vc.q=q; vc.miss=0; vAskQ((pre||"")+q,q); }
-function vPaint(){ const row=(a,b)=>b?`<div><span>${a}</span><b>${esc(b)}</b></div>`:"";
-  $("vcSum").innerHTML=row("日づけ",vc.date?`${vDay(vc.date)}（${DOW[dow(vc.date)]}）`:"")+row("時間",vc.time?vHmSay(vc.time):vc.allday?"終日":"")+row("予定",vc.plan)+row("誰の",vc.step==="share"?[...vc.who].join("・"):"");
+function vPaint(){ const row=(a,b)=>b?`<div><span>${a}</span><b>${esc(b)}</b></div>`:"", dd=d=>`${vDay(d)}（${DOW[dow(d)]}）`, wh=[...vc.who].join("・"), g=vc.chg;
+  $("vcSum").innerHTML=g?row("変更",vTitle(g))+row("日づけ",g.nd?`${dd(g.v.date)} → ${dd(g.nd)}`:"")+row("時間",g.nt===undefined?"":"→ "+(g.nt?vHmSay(g.nt):"終日"))+row("名前",g.nn?"→ "+g.nn:"")+row("誰の",g.nw?"→ "+wh:"")
+    :row("日づけ",vc.date?dd(vc.date)+(vc.to?`〜${dd(vc.to)}`:""):"")+row("時間",vc.time?vHmSay(vc.time):vc.allday?"終日":"")+row("予定",vc.plan)+row("誰の",vc.step==="share"?wh:"");
   const b=[]; const add=(v,t,c)=>b.push(`<button type="button" data-v="${v}" class="${c||"clear"}">${t}</button>`);
   if(vc.step==="day"){ add("no","いいえ"); add("yes","はい","save"); }
   if(vc.step==="time") add("none","時間なし（終日）");
   if(vc.step==="share"){ add("no","自分だけ"); add("yes","見せる","save"); }
   if(vc.step==="who") add("ok","決定","save");
+  if(vc.step==="exist"){ if(vCan().length) add("chg","変更"); else add("stop","やめる"); add("new","新しく追加","save"); }
+  if(vc.step==="cdate"||vc.step==="ctime"||vc.step==="cname"){ if(vc.step==="ctime") add("none","時間なし（終日）"); }
+  $("vcList").innerHTML=vc.step==="exist"?vc.list.map(x=>`<div class="it">${vRow(x)}</div>`).join(""):vc.step==="pick"?vCan().map((x,i)=>`<button type="button" data-i="${i}"><em>${i+1}</em>${vRow(x)}</button>`).join("")
+    :vc.step==="field"?vFieldOf().map(f=>`<button type="button" data-f="${f}">${VF[f]}</button>`).join(""):"";
   $("vcBtns").innerHTML=b.join(""); $("vcWho").hidden=vc.step!=="who"; vWhoPaint(); }
 function vWhoPaint(){ $("vcWho").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.w==="★"?vc.who.length===5:vc.who.includes(b.dataset.w)));
   const ok=$("vcBtns").querySelector('[data-v="ok"]'); if(ok) ok.disabled=!vc.who; }
@@ -1989,37 +2022,85 @@ function vAnswer(alts){ const n0=vNorm(alts[0]);
   if(vc.step!=="what"&&/^(やめる|やめて|キャンセル|中止)/.test(n0)) return vClose();
   const pick=f=>{ for(const a of alts){ const r=f(a); if(r) return r; } return null; };
   if(vc.step==="day"||vc.step==="when"){
+    const rg=pick(a=>vRange(a,vToday())); if(rg){ vc.date=rg[0]; vc.to=rg[1]; vc.time=null; return vAfterDate(); } // 期間
     const d=pick(a=>vDate(a,vToday())), tm=pick(vTime); if(tm) vc.time=tm;
     if(d){ vc.date=d; return vAfterDate(); }
     if(vc.step==="day"){ if(vNo(n0)){ vc.date=null; return vGo("when","いつがいいですか？"); } if(vYes(n0)) return vAfterDate(); }
     else if(tm) return vGo("when","何日ですか？");
     return vMiss(); }
+  if(/削除|消して|消す/.test(n0)&&["exist","pick","field"].includes(vc.step)) return vAskQ("削除は、声ではできません。"+vc.q,vc.q);
+  if(vc.step==="exist"){ const c=vCan().length; if(/変更|変え|かえる|直す|直し|修正/.test(n0)) return c?vPick():vAskQ("この日の予定は、声では変更できません。"+vc.q,vc.q);
+    if(/追加|新し|新規|登録|入れ/.test(n0)&&!vNo(n0)) return vAdd(); if(!c){ if(vNo(n0)) return vClose(); if(vYes(n0)) return vAdd(); } return vMiss(); }
+  if(vc.step==="pick"){ const L=vCan(), n=pick(a=>vNum(a,L.length)); if(n) return vChoose(L[n-1]);
+    const h=L.filter(x=>{ const m=vNorm(vSplit(vTitle(x)).name); return m&&alts.some(a=>{ const t=vNorm(a); return t.includes(m)||(t.length>1&&m.includes(t)); }); }); return h.length===1?vChoose(h[0]):vMiss(); } // 名前で言ってもよい
+  if(vc.step==="field"){ const ok=vFieldOf(), all=vFields(n0).length?vFields(n0):pick(a=>{ const f=vFields(a); return f.length?f:null; })||[], f=all.filter(x=>ok.includes(x)), g=vc.chg;
+    if(all.length&&!f.length) return vAskQ((all[0]==="date"?"毎年の予定の日づけは、変更できません。":"家族に見せるかどうかは、変更できません。")+vc.q,vc.q);
+    const d=ok.includes("date")&&(!f.length||f.includes("date"))?pick(a=>vDate(a,vToday())):null, tm=!f.length||f.includes("time")?pick(vTime):null; // 「時間を4時に」のように続けて言ってもよい
+    if(d) g.nd=d; if(tm) g.nt=tm; if(!f.length&&!d&&!tm) return vMiss();
+    vc.queue=f.filter(x=>!(x==="date"&&d)&&!(x==="time"&&tm)); return vNext(); }
+  if(vc.step==="cdate"){ const d=pick(a=>vDate(a,vToday())), tm=pick(vTime); if(!d) return vMiss(); vc.chg.nd=d; if(tm){ vc.chg.nt=tm; vc.queue=vc.queue.filter(x=>x!=="time"); } return vNext(); }
+  if(vc.step==="ctime"){ const tm=pick(vTime)||pick(a=>/^\d{1,2}$/.test(vNorm(a))?vTime(vNorm(a)+"時"):null); if(tm) vc.chg.nt=tm; else if(vNo(n0)||/終日|一日中|1日中/.test(n0)) vc.chg.nt=null; else return vMiss(); return vNext(); }
+  if(vc.step==="cname"){ const p=vPlan(alts[0]); if(!p.plan) return vMiss(); vc.chg.nn=p.plan; if(p.time) vc.chg.nt=p.time; return vNext(); }
   if(vc.step==="time"){ const tm=pick(vTime)||pick(a=>/^\d{1,2}$/.test(vNorm(a))?vTime(vNorm(a)+"時"):null);
     if(tm){ vc.time=tm; return vWhat(); }
     if(vNo(n0)||/終日|一日中|1日中|特に/.test(n0)){ vc.allday=true; return vWhat(); }
     if(vYes(n0)||/ある|あります/.test(n0)) return vGo("time","何時ですか？");
     return vMiss(); }
-  if(vc.step==="what"){ const p=vPlan(alts[0]); if(!p.plan) return vMiss(); vc.plan=p.plan; if(p.time){ vc.time=p.time; vc.allday=false; } return vWhoAsk(); }
+  if(vc.step==="what"){ const p=vc.to?{plan:alts[0].trim().replace(/[。、]+$/,"").replace(/です$/,"")}:vPlan(alts[0]); if(!p.plan) return vMiss(); vc.plan=p.plan; if(p.time){ vc.time=p.time; vc.allday=false; } return vWhoAsk(); }
   if(vc.step==="who"){ const w=pick(a=>vWho(a,myInitial)); if(w){ vc.who=w; return vAfterWho(); }
     if(vc.who&&(vYes(n0)||/決定/.test(n0))) return vAfterWho(); return vMiss(); }
-  if(vc.step==="share"){ if(/自分|私だけ/.test(n0)||vNo(n0)){ vc.share=false; return vFinish(); } if(vYes(n0)||/見せ|共有|みせ/.test(n0)){ vc.share=true; return vFinish(); } return vMiss(); } }
-const vDaySay=()=>`${vDay(vc.date)}、${DOW[dow(vc.date)]}曜日ですね。`;
-function vAfterDate(){ if(vc.time) vWhat(vDaySay().replace("ですね。","の")+vHmSay(vc.time)+"ですね。"); else vGo("time","時間の指定はありますか？",vDaySay()); }
+  if(vc.step==="share"){ if(/自分|私だけ/.test(n0)||vNo(n0)){ return vShared(false); } if(vYes(n0)||/見せ|共有|みせ/.test(n0)){ return vShared(true); } return vMiss(); } }
+const vDaySay=()=>vc.to?`${vDay(vc.date)}から${vDay(vc.to)}までですね。`:`${vDay(vc.date)}、${DOW[dow(vc.date)]}曜日ですね。`;
+// その日（期間なら、その間）にもう入っている予定。読むのは「家族に見せる」予定か、自分が入っている予定
+const vWhoRaw=id=>String(S.who[id]||famWho[id]||"");
+function vExist(){ const m=new Map(), ok=id=>{ const w=vWhoRaw(id); return !myInitial||!w||w.includes("★")||w.includes(myInitial)||!!S.shared[id]||!!famSh[id]; };
+  for(let d=vc.date,n=0;d<=(vc.to||vc.date)&&n<370;d=addDays(d,1),n++){
+    for(const [id,v] of itemsOn(d)) if(ok(id)&&!m.has(id)) m.set(id,{id,kind:"item",v,day:d});
+    for(const [id,v] of rangesOn(d)) if(ok(id)&&!m.has(id)) m.set(id,{id,kind:"range",v,day:d}); }
+  return [...m.values()]; }
+const vTitle=x=>x.kind==="range"?(dispT(x.v.title)||"名前のない予定"):isShift(x.v)?"勤務の"+x.v.plan:(dispT(x.v.plan)||String(x.v.memo||"").split("\n")[0]||"名前のない予定");
+const vRow=x=>{ const w=whoOf([x.id]), n=vc.to?`${md(x.day)} `:""; return `<span>${esc(n+vTitle(x))}</span>`+(x.kind==="range"?`<i>${md(x.v.from)}〜${md(x.v.to)}</i>`:w?`<i>${esc(w)}</i>`:""); };
+const vCan=()=>vc.list.filter(x=>x.kind==="item"&&!roOf(x.id)&&!isShift(x.v)); // 期間・勤務は、声では変えない
+function vAfterDate(){ const L=vc.list=vExist(); if(!L.length) return vAdd(vDaySay());
+  const nm=L.slice(0,5).map(x=>(vc.to?vDay(x.day)+"の":"")+vTitle(x)+(x.kind==="range"?"の期間":"")).join("、")+(L.length>5?`、ほか${L.length-5}件`:"");
+  const say=vDaySay().replace(/ですね。$/,"は、")+nm+(L.length>1?`の${L.length}件`:"")+"が入っています。";
+  if(L.every(x=>isShift(x.v))) return vAdd(say); // 勤務だけの日は、読み上げて先へ進む
+  vGo("exist",vCan().length?"新しく追加しますか？それとも変更しますか？":"新しく追加しますか？",say); }
+function vAdd(pre){ pre=pre||""; if(vc.to) return vWhat(pre); if(vc.time) return vWhat(pre.replace(/ですね。$/,"、")+vHmSay(vc.time)+"ですね。"); vGo("time","時間の指定はありますか？",pre); }
 function vWhat(pre){ vGo("what","何の予定ですか？",pre!==undefined?pre:vc.time?vHmSay(vc.time)+"ですね。":"終日ですね。"); }
+// ---- 変更 ----
+const VF={date:"日づけ",time:"時間",name:"予定の名前",who:"誰の予定か",share:"家族に見せるか"};
+const vFieldOf=()=>["date","time","name","who","share"].filter(f=>f==="date"?!vc.chg.v.yearly:f==="share"?vShareOn()&&!isF(vc.chg.id):true); // 毎年の日づけと、家族が作った予定の共有は変えられない
+function vPick(){ const L=vCan(); if(L.length===1) return vChoose(L[0]); vGo("pick","どれを変更しますか？",L.map((x,i)=>`${i+1}番、${vTitle(x)}。`).join("")); }
+function vChoose(x){ vc.chg=x; vc.time=null; const w=vWhoRaw(x.id); vc.who=w.includes("★")?"PRSKM":w; vGo("field","何を変更しますか？",vTitle(x)+"ですね。"); }
+function vNext(pre){ const f=vc.queue.shift(); if(!f) return vFinishChg();
+  if(f==="date") vGo("cdate","いつに変更しますか？",pre); else if(f==="time") vGo("ctime","何時に変更しますか？",pre); else if(f==="name") vGo("cname","新しい名前は何ですか？",pre);
+  else if(f==="who") vGo("who","誰の予定に変更しますか？",pre); else vGo("share","家族に見せますか？",pre); }
+function vShared(on){ if(vc.chg){ vc.chg.ns=on; vNext(); } else { vc.share=on; vFinish(); } }
+// 書く画面に変えた内容を入れて、確かめてもらう（まだ保存しない）
+function vFinishChg(){ const v=vc, g=v.chg; vClose(); goDay(g.day); const i=pages.findIndex(p=>p.id===g.id);
+  if(i<0){ $("msg").textContent="予定が見つかりませんでした。もう一度お試しください"; return; }
+  showEdit(i);
+  if(g.nn!==undefined||g.nt!==undefined){ const o=vSplit($("inPlan").value), t=g.nt===undefined?o.time:g.nt?vHm(g.nt):""; $("inPlan").value=[g.nn||o.name,t].filter(x=>x).join(" "); }
+  if(g.nd){ $("inDay").value=g.nd; shHead(g.nd); }
+  if(g.nw){ whoV=v.who; whoPaint(); } if(g.ns!==undefined) $("inShare").checked=g.ns;
+  if(formState()===snap0){ $("msg").textContent="変わったところはありません"; vSay("変わったところはありません。"); return; }
+  vcDraft=true; vcAsk=!!g.nw||g.ns!==undefined; // 誰の予定か・共有を変えた時だけ、もう一度確かめる
+  $("vcSaveRow").hidden=false; $("msg").textContent=(g.nd?`${md(g.nd)} に移します。`:"")+"まだ保存していません。内容を確かめてください"; vSay("内容を確かめて、保存を押してください。"); }
 function vWhoAsk(){ vGo("who","誰の予定ですか？"); }
-function vAfterWho(){ const s=(vc.who.length===5?"みんな":[...vc.who].map(c=>vKana[c]).join("と"))+"ですね。"; if(vShareOn()) vGo("share","家族に見せますか？",s); else vFinish(); }
+function vAfterWho(){ if(vc.chg){ vc.chg.nw=true; return vNext(); } const s=(vc.who.length===5?"みんな":[...vc.who].map(c=>vKana[c]).join("と"))+"ですね。"; if(vShareOn()) vGo("share","家族に見せますか？",s); else vFinish(); }
 function vClose(){ vStop(); $("vcBox").hidden=true; vc=null; }
 // 書く画面に入れて、確かめてもらう（まだ保存しない）
-function vFinish(){ const v=vc; vClose(); goDay(v.date); mode="day"; showEdit(pages.length);
+function vFinish(){ const v=vc; vClose(); goDay(v.date); mode=v.to?"range":"day"; showEdit(pages.length); if(v.to){ $("inTo").value=v.to; showDates(); }
   $("inPlan").value=v.plan+(v.time?" "+vHm(v.time):""); whoV=v.who; whoPaint(); if(!$("shareRow").hidden) $("inShare").checked=!!v.share;
-  autoChk(); vcAsk=true; $("vcSaveRow").hidden=false; $("msg").textContent="まだ保存していません。内容を確かめてください"; vSay("内容を確かめて、保存を押してください。"); }
-function vOpen(date){ if(copyOn) endCopy(); vStop(); vc={step:"",q:"",miss:0,date:date||null,time:null,allday:false,plan:"",who:"",share:false};
+  autoChk(); vcAsk=vcDraft=true; $("vcSaveRow").hidden=false; $("msg").textContent="まだ保存していません。内容を確かめてください"; vSay("内容を確かめて、保存を押してください。"); }
+function vOpen(date){ if(copyOn) endCopy(); vStop(); vc={step:"",q:"",miss:0,date:date||null,time:null,allday:false,plan:"",who:"",share:false,to:null,list:[],chg:null,queue:[]};
   $("vcBox").hidden=false;
-  if(!VS){ $("vcQ").textContent="このスマホのブラウザでは、声の入力が使えません"; $("vcHeard").textContent=""; $("vcSum").innerHTML=""; $("vcBtns").innerHTML=""; $("vcWho").hidden=true; $("vcMic").hidden=true; vHint("＋ボタンから登録してください"); return; }
+  if(!VS){ $("vcQ").textContent="このスマホのブラウザでは、声の入力が使えません"; $("vcHeard").textContent=""; $("vcSum").innerHTML=""; $("vcBtns").innerHTML=""; $("vcWho").hidden=true; $("vcList").innerHTML=""; $("vcMic").hidden=true; vHint("＋ボタンから登録してください"); return; }
   if(date) vGo("day",`${vDay(date)}でいいですか？`); else vGo("when","いつ予定入れますか？"); }
 $("openMic").addEventListener("click",()=>vOpen(null));
 const vSheetMic=()=>guarded(async()=>{ let d=cur;
-  if(view==="edit"){ if(mode==="day"&&$("inDay").value) d=$("inDay").value; if(!vcAsk&&!await commit()) return; movedTo=null; goDay(d); } // 書きかけは先に保存。声で入れた分はやり直し
+  if(view==="edit"){ if(mode==="day"&&$("inDay").value) d=$("inDay").value; if(!vcDraft&&!await commit()) return; movedTo=null; goDay(d); } // 書きかけは先に保存。声で入れた分はやり直し
   vOpen(d); });
 $("shMic").addEventListener("click",vSheetMic); $("edMic").addEventListener("click",vSheetMic);
 $("vcX").addEventListener("click",vClose);
@@ -2028,13 +2109,17 @@ $("vcBtns").addEventListener("click",e=>{ const b=e.target.closest("button[data-
   if(vc.step==="day"){ if(v==="yes") vAfterDate(); else { vc.date=null; vGo("when","いつがいいですか？"); } }
   else if(vc.step==="time"){ vc.allday=true; vWhat(); }
   else if(vc.step==="who") vAfterWho();
-  else if(vc.step==="share"){ vc.share=v==="yes"; vFinish(); } });
+  else if(vc.step==="share") vShared(v==="yes");
+  else if(vc.step==="exist"){ if(v==="new") vAdd(); else if(v==="chg") vPick(); else vClose(); }
+  else if(vc.step==="ctime"){ vc.chg.nt=null; vNext(); } });
+$("vcList").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||!vc) return; vStop();
+  if(b.dataset.i) vChoose(vCan()[+b.dataset.i]); else if(b.dataset.f){ vc.queue=[b.dataset.f]; vNext(); } });
 $("vcWho").addEventListener("click",e=>{ const b=e.target.closest("button[data-w]"); if(!b||!vc) return; const w=b.dataset.w; vStop(); vHint("選んだら「決定」を押してください");
   if(w==="★") vc.who=vc.who.length===5?"":"PRSKM"; else vc.who=whoCanon(vc.who.includes(w)?vc.who.replace(w,""):vc.who+w); vWhoPaint(); });
 // 保存の前のひと呼吸：「誰の予定か、確認しましたか？」（いらなくなったら、commit の中の vcAskShow の行を消す）
 function vcAskShow(){ $("askWhoTxt").textContent=`誰の予定か、確認しましたか？\n→ ${[...whoV].join("・")}`+($("shareRow").hidden?"":$("inShare").checked?"（家族に見せる）":"（自分だけ）");
   $("vcSaveRow").hidden=true; $("askWho").hidden=false; $("msg").textContent=""; vStop(); vSay("誰の予定か、確認しましたか？"); }
-function vcAskHide(){ if($("askWho").hidden) return; $("askWho").hidden=true; $("vcSaveRow").hidden=!vcAsk; }
+function vcAskHide(){ if($("askWho").hidden) return; $("askWho").hidden=true; $("vcSaveRow").hidden=!vcDraft; }
 $("askWhoNo").addEventListener("click",vcAskHide);
 $("whoBox").addEventListener("click",vcAskHide); $("inShare").addEventListener("change",vcAskHide);
 const vSave=()=>guarded(async()=>{ if(!await commit()) return; vStop(); if(movedTo){ jumpMoved(); } else { buildPages(); showList(); } $("msg").textContent="保存しました"; });
