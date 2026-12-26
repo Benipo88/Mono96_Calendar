@@ -498,7 +498,7 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;co
   </section>
   <label class="gcal gsync" id="gRow" hidden><span>Google Calendarと同期</span><input type="checkbox" role="switch" id="gOn"></label><!-- Google連携は画面から隠す（プログラムは残す） -->
   <div class="msg" id="setMsg" style="white-space:pre-line"></div>
-  <div class="ver">v1.27.0</div>
+  <div class="ver">v1.27.1</div>
 </div>
 <div class="sheet" id="migSheet" role="dialog" aria-modal="true" aria-labelledby="migTitle">
   <div class="sh-top"><div class="sh-date" id="migTitle" style="font-size:20px">予定を移す</div></div>
@@ -1946,7 +1946,7 @@ function vWho(raw,me){ let t=vNorm(raw).toUpperCase().replace(/OK|オーケー|�
 function vPlan(raw){ let s=String(raw||"").normalize("NFKC").trim().replace(/[。、]+$/,"").replace(/(です|でーす)$/,"").trim(); const tm=vTime(s);
   if(tm){ const u=s.replace(/\s/g,"").replace(VT,"").replace(/^(に|から|の)+/,""); if(u) return {plan:u,time:tm}; }
   return {plan:s,time:null}; }
-const vHm=t=>t.m?`${t.h}:${pad(t.m)}`:`${t.h}時`; // 予定名の頭に入れる形（通知の時刻はここから読まれる）
+const vHm=t=>t.m?`${t.h}:${pad(t.m)}`:`${t.h}時`; // 予定名の後ろに付ける形（通知の時刻はここから読まれる）
 const vHmSay=t=>(t.h<12?"午前":"午後")+(t.h>12?t.h-12:t.h)+"時"+(t.m===30?"半":t.m?t.m+"分":"");
 // ---- 聞き取った言葉を読む（ここまで） ----
 const VS=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2011,7 +2011,7 @@ function vAfterWho(){ const s=(vc.who.length===5?"みんな":[...vc.who].map(c=>
 function vClose(){ vStop(); $("vcBox").hidden=true; vc=null; }
 // 書く画面に入れて、確かめてもらう（まだ保存しない）
 function vFinish(){ const v=vc; vClose(); goDay(v.date); mode="day"; showEdit(pages.length);
-  $("inPlan").value=(v.time?vHm(v.time)+" ":"")+v.plan; whoV=v.who; whoPaint(); if(!$("shareRow").hidden) $("inShare").checked=!!v.share;
+  $("inPlan").value=v.plan+(v.time?" "+vHm(v.time):""); whoV=v.who; whoPaint(); if(!$("shareRow").hidden) $("inShare").checked=!!v.share;
   autoChk(); vcAsk=true; $("vcSaveRow").hidden=false; $("msg").textContent="まだ保存していません。内容を確かめてください"; vSay("内容を確かめて、保存を押してください。"); }
 function vOpen(date){ if(copyOn) endCopy(); vStop(); vc={step:"",q:"",miss:0,date:date||null,time:null,allday:false,plan:"",who:"",share:false};
   $("vcBox").hidden=false;
